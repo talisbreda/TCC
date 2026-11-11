@@ -97,7 +97,7 @@ emparelhamento máximo em grafos gerais da seguinte forma:
     \item \textbf{aumento:} use o caminho encontrado para aumentar o emparelhamento através da diferença simétrica (inversão das arestas). O AUGMENT é chamado quando a busca alcança um vértice livre $y$ (linha~\ref{bl:calla} do Algoritmo~\ref{alg:maxmatch}), e seu último laço (linha~\ref{bl:flip}) inverte as arestas ao longo do caminho.
 \end{enumerate}
 
-\citeonline{schrijver} detalha que, a depender da forma como o algoritmo é implementado, principalmente no que trata da contração, a complexidade do algoritmo ingênuo pode chegar a $O(V^3)$. No entanto, melhorias subsequentes nesse algoritmo culminaram em uma implementação em $O(E\sqrt{V})$, descrita por \citeonline{vazirani}. Ela segue o esquema de fases do Hopcroft-Karp (Seção~\ref{sec:algos_exatos_emp_card_max}): cada fase encontra um conjunto maximal de caminhos aumentantes de comprimento mínimo e disjuntos em vértices, agora também na presença de flores, em tempo $O(E)$, e bastam $O(\sqrt{V})$ fases, pelo mesmo argumento do caso bipartido. No entanto, por conta da complexidade de implementação da solução mais rápida, a maioria das implementações práticas do algoritmo utilizam variantes com complexidade próxima a $O(V^3)$.
+\citeonline{schrijver} mostra que a complexidade depende da implementação, principalmente da contração: construindo explicitamente o grafo contraído a cada flor e refazendo a busca do zero, o algoritmo custa $O(V^2 E)$; contraindo cada flor apenas localmente e reaproveitando a floresta alternante entre uma busca e a seguinte, o custo cai para $O(V^3)$. No entanto, melhorias subsequentes nesse algoritmo culminaram em uma implementação em $O(E\sqrt{V})$, descrita por \citeonline{vazirani}. Ela segue o esquema de fases do Hopcroft-Karp (Seção~\ref{sec:algos_exatos_emp_card_max}): cada fase encontra um conjunto maximal de caminhos aumentantes de comprimento mínimo e disjuntos em vértices, agora também na presença de flores, em tempo $O(E)$, e bastam $O(\sqrt{V})$ fases, pelo mesmo argumento do caso bipartido. No entanto, por conta da complexidade de implementação da solução mais rápida, a maioria das implementações práticas do algoritmo utilizam variantes com complexidade próxima a $O(V^3)$.
 
 Os pseudocódigos a seguir, de \citeonline{jungnickel}, organizam esses passos em quatro procedimentos: MAXMATCH, que conduz a busca; BLOSSOM, que identifica a flor; CONTRACT, que a contrai; e AUGMENT, que expande as flores e aumenta o emparelhamento. Cada passo acima indica a parte correspondente.
 
@@ -252,21 +252,21 @@ O procedimento BLOSSOM é chamado pelo MAXMATCH quando a aresta $\{x, y\}$ liga 
     \label{alg:augment_blossom}
 \end{algorithm}
 
-A complexidade $O(V^3)$ do conjunto resulta da contagem de \citeonline{jungnickel}. Cada fase constrói uma árvore alternante até encontrar um caminho aumentante ou esgotar a busca, e há no máximo $O(V)$ fases, pois cada uma termina com um aumento ou encerra o algoritmo. Dentro de uma fase, cada vértice externo é examinado uma vez, percorrendo seus $O(V)$ vizinhos, em $O(V^2)$ no total; cada chamada do BLOSSOM custa $O(V)$, e há $O(V)$ contrações por fase; e o CONTRACT e o AUGMENT, implementados como no texto, somam $O(V^2)$ por fase. Cada fase custa, portanto, $O(V^2)$, e o algoritmo, $O(V^3)$.
+A complexidade $O(V^3)$ do conjunto resulta da contagem de \citeonline{jungnickel}. Cada fase constrói uma árvore alternante até encontrar um caminho aumentante ou esgotar a busca, e há no máximo $O(V)$ fases, pois cada vértice livre é tomado como raiz no máximo uma vez. Dentro de uma fase, cada vértice externo é examinado uma vez, percorrendo seus $O(V)$ vizinhos, em $O(V^2)$ no total; cada chamada do BLOSSOM custa $O(V)$, e há $O(V)$ contrações por fase; e o CONTRACT e o AUGMENT, implementados como no texto, somam $O(V^2)$ por fase. Cada fase custa, portanto, $O(V^2)$, e o algoritmo, $O(V^3)$.
 
 \subsubsection{Teorema de Tutte-Berge}
 
-O teorema de Tutte-Berge, apesar de não aparecer explicitamente na descrição do algoritmo, é fundamental para sua corretude, pois ele fornece um certificado de otimalidade. Por exemplo, suponha que a etapa de busca do algoritmo de Blossom não encontrou nenhum caminho aumentante. Como saber se o emparelhamento atual é máximo? Para isso, usa-se a fórmula de Tutte-Berge, descrita por \citeonline{jungnickel} da seguinte forma:
+O teorema de Tutte-Berge, apesar de não aparecer explicitamente na descrição do algoritmo, é fundamental para sua corretude, pois ele fornece um certificado de otimalidade. Por exemplo, suponha que a etapa de busca do algoritmo de Blossom não encontrou nenhum caminho aumentante. Como saber se o emparelhamento atual é máximo? Para isso, usa-se a fórmula de Tutte-Berge, enunciada por \citeonline{schrijver} da seguinte forma:
 
 \begin{equation}
-    v(G) = \frac{1}{2} \min_{U \subseteq V} (|V| + |U| - \mathrm{odd}(G - U))
+    \nu(G) = \frac{1}{2} \min_{U \subseteq V} (|V| + |U| - \mathrm{odd}(G - U))
 \end{equation}
 
 Onde $v(G)$ é o tamanho do emparelhamento máximo, e $\mathrm{odd}(G - U)$ é o número de componentes conexos com número ímpar de vértices no grafo resultante após a remoção de $U$. Se o grafo possui um emparelhamento perfeito, o mínimo desta equação é $|V|/2$, o que ocorre se e somente se $odd(G-U) \le |U|$ para todo $U$.
 
 \subsection{Algoritmos aproximados}
 
-Alguns dos algoritmos aproximados que resolvem este problema são os mesmos vistos na seção \ref{sec:emp_card_max_bip}, como o método guloso simples e o algoritmo de Karp-Sipser, que também funcionam para grafos gerais e mantêm a garantia de metade da cardinalidade máxima, já que ambos produzem um emparelhamento maximal. A análise de complexidade feita naquela seção não usa a bipartição, e os dois continuam lineares. Além desses, existem outros métodos que podem ser utilizados neste problema.
+Alguns dos algoritmos aproximados que resolvem este problema são os mesmos vistos na seção \ref{sec:emp_card_max_bip}, como o método guloso simples e o algoritmo de Karp-Sipser, que também funcionam para grafos gerais e mantêm a garantia de metade da cardinalidade máxima, já que ambos produzem um emparelhamento maximal; a prova dessa garantia, que vale para grafos quaisquer, está no Problema~35-4 de \citeonline{cormen}. A análise de complexidade feita naquela seção não usa a bipartição, e os dois continuam lineares. Além desses, existem outros métodos que podem ser utilizados neste problema.
 
 % \subsubsection{Busca local com caminhos curtos}
 
@@ -284,11 +284,11 @@ Alguns dos algoritmos aproximados que resolvem este problema são os mesmos vist
 \subsubsection{Algoritmo de crescimento de caminho (Path Growing)}
 \label{p:h_path_growing_card}
 
-Uma variação inteligente do método guloso, descrita por \citeonline{drake}, que usa DFS e tenta evitar a ``miopia'' de escolher uma aresta isolada. Assim como os anteriores, garante um emparelhamento com pelo menos metade da cardinalidade máxima, caso particular da garantia de metade do peso máximo da versão ponderada (Seção~\ref{sec:emp_pond_max_aprox}).
+Uma variação do método guloso, obtida aplicando à cardinalidade, com todos os pesos iguais a 1, o algoritmo de crescimento de caminho de \citeonline{drake}: o caminho é estendido a partir do vértice atual, sem retrocesso, enquanto houver vizinho disponível, e as suas arestas são distribuídas alternadamente entre dois emparelhamentos. Assim como os anteriores, garante um emparelhamento com pelo menos metade da cardinalidade máxima, caso particular da garantia de metade do peso máximo da versão ponderada (Seção~\ref{sec:emp_pond_max_aprox}), provada por \citeonline[Teorema~2]{drake}.
 
 \begin{enumerate}
     \item escolha um vértice livre inicial $v$;
-    \item inicie uma busca em profundidade (DFS) para construir um caminho simples o mais longo possível;
+    \item estenda o caminho a partir do vértice atual por qualquer aresta que leve a um vértice ainda não removido, enquanto isso for possível, sem retrocesso;
     \item ao longo desse caminho, selecione arestas alternadas para o emparelhamento (a 1ª sim, a 2ª não, a 3ª sim...);
     \item remova os vértices usados e repita.
 \end{enumerate}

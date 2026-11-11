@@ -39,9 +39,8 @@ Para um arco $e=(u,v)$, $u$ é chamado o vértice inicial ou \textbf{cauda} (\te
 \subsection{Grafo ponderado}
 
 Um grafo $G=(V,E)$ é chamado \textbf{grafo ponderado} (ou com pesos) se uma \textbf{função de peso} (ou função de custo, 
-ou função de comprimento) $w:E\rightarrow R$ está associada às arestas. Formalmente: $G=(V,E,w)$, onde $w:E\rightarrow R$. 
-Geralmente, o peso $w(e)$ de uma aresta $e$ é um valor real não negativo que representa o custo, comprimento ou capacidade 
-associada àquela aresta \cite{rosen}.
+ou função de comprimento) $w:E\rightarrow \mathbb{R}$ está associada às arestas \cite{rosen}. Escreve-se, então, $G=(V,E,w)$. 
+Conforme a aplicação, o peso $w(e)$ de uma aresta $e$ pode representar um custo, um comprimento ou uma capacidade.
 
 Grafos ponderados podem ser representados por matrizes de adjacência de valor real $A$, onde a entrada $A_{ij}$ 
 é o peso $w_{ij}$ da aresta \cite{path_following_algo}.
@@ -98,7 +97,7 @@ Seja $G=(V,E)$ um grafo ponderado com uma função de peso $w : E \rightarrow \m
 
 \subsection{Algoritmo de Dijkstra}
 
-Os algoritmos de caminho mínimo baseiam-se na propriedade de \textbf{subestrutura ótima}, segundo a qual subcaminhos de um caminho mais curto são, por si mesmos, caminhos mais curtos, e na técnica de \textbf{relaxamento} \cite{kleinberg}. Para cada vértice $v$, mantém-se uma estimativa $v.d$, que é um limite superior para o peso do caminho mais curto da fonte $s$ até $v$, e um predecessor $v.\pi$. Relaxar um arco $(u,v)$ consiste em testar se o caminho até $u$ seguido do arco $(u,v)$ melhora a estimativa de $v$ e, se melhorar, atualizá-la:
+Os algoritmos de caminho mínimo baseiam-se na propriedade de \textbf{subestrutura ótima}, segundo a qual subcaminhos de um caminho mais curto são, por si mesmos, caminhos mais curtos, e na técnica de \textbf{relaxamento} \cite{cormen}. Para cada vértice $v$, mantém-se uma estimativa $v.d$, que é um limite superior para o peso do caminho mais curto da fonte $s$ até $v$, e um predecessor $v.\pi$. Relaxar um arco $(u,v)$ consiste em testar se o caminho até $u$ seguido do arco $(u,v)$ melhora a estimativa de $v$ e, se melhorar, atualizá-la:
 
 \begin{equation}
     \text{se } v.d > u.d + w(u,v)\text{, então } v.d \leftarrow u.d + w(u,v) \text{ e } v.\pi \leftarrow u
@@ -143,7 +142,7 @@ O Algoritmo~\ref{alg:dijkstra_fund} funciona da seguinte forma \cite{cormen}:
 
 \subsection{Algoritmo de Bellman-Ford}
 
-Quando o grafo contém arestas com pesos negativos, o algoritmo de Dijkstra não garante a corretude. Nesses casos, utiliza-se o Algoritmo de Bellman-Ford. Segundo \citeonline{manber}, este algoritmo baseia-se em programação dinâmica, relaxando todas as arestas do grafo $|V|-1$ vezes.
+Quando o grafo contém arestas com pesos negativos, o algoritmo de Dijkstra não garante a corretude. Nesses casos, utiliza-se o Algoritmo de Bellman-Ford. Segundo \citeonline{kleinberg}, este algoritmo baseia-se em programação dinâmica; ele relaxa todas as arestas do grafo $|V|-1$ vezes \cite{cormen, dasgupta}.
 
 A propriedade fundamental do Bellman-Ford é sua capacidade de detectar ciclos negativos. Se, após $|V|-1$ iterações, ainda for possível relaxar alguma aresta, o grafo contém um ciclo com peso total negativo acessível a partir da fonte, o que implica que $\delta(s,v)=-\infty$ para alguns vértices \cite{kleinberg}. Sua complexidade é $O(VE)$.
 
@@ -193,7 +192,7 @@ A teoria dos fluxos em redes modela o transporte de recursos através de uma red
 
 \subsection{Definições básicas}
 
-Uma rede de fluxo é definida por um grafo direcionado $G = (V, E)$, onde $V$ é o conjunto de vértices e $E$ é o conjunto de arestas. Distinguem-se dois vértices especiais: a \textbf{fonte} $s\in V$. que produz o fluxo, e o \textbf{sorvedouro} $t\in V$, que o consome. Para cada aresta $(u, v) \in E$, associa-se uma capacidade não-negativa $c(u,v) \geq 0$, que limita a quantidade de fluxo que pode atravessar aquela aresta. Um \textbf{fluxo} em $G$ é uma função $f \space : \space E \rightarrow \mathbb{R}^+$ que satisfaz as seguintes propriedades \cite{cormen}:
+Uma rede de fluxo é definida por um grafo direcionado $G = (V, E)$, onde $V$ é o conjunto de vértices e $E$ é o conjunto de arestas. Distinguem-se dois vértices especiais: a \textbf{fonte} $s\in V$, que produz o fluxo, e o \textbf{sorvedouro} $t\in V$, que o consome. Para cada aresta $(u, v) \in E$, associa-se uma capacidade não-negativa $c(u,v) \geq 0$, que limita a quantidade de fluxo que pode atravessar aquela aresta. Um \textbf{fluxo} em $G$ é uma função $f \space : \space E \rightarrow \mathbb{R}^+$ que satisfaz as seguintes propriedades \cite{cormen}:
 
 \begin{alineas}
     \item \textbf{restrição de capacidade:} o fluxo em uma aresta não pode exceder a sua capacidade:
@@ -201,11 +200,13 @@ Uma rede de fluxo é definida por um grafo direcionado $G = (V, E)$, onde $V$ é
         \label{eq:capacity_restraint}
         0 \leq f(u,v) \leq c(u,v), \qquad \forall(u,v) \in E;
     \end{equation}
-    \item \textbf{conservação de fluxo:} para todo vértice $v \in V - \{s,t\}$, a quantidade total de fluxo que entra deve ser igual à que sai:
+    \item \textbf{conservação de fluxo:} para todo vértice $u \in V - \{s,t\}$, a quantidade total de fluxo que entra deve ser igual à que sai:
     \begin{equation}
         \sum_{v \in V}f(v,u) = \sum_{v \in V}f(u,v).
     \end{equation}
 \end{alineas}
+
+O \textbf{valor} do fluxo é o fluxo líquido que sai da fonte, $|f| = \sum_{v \in V} f(s,v) - \sum_{v \in V} f(v,s)$ \cite{cormen}.
 
 \subsection{O problema do fluxo máximo}
 
@@ -229,13 +230,18 @@ Os algoritmos de caminhos aumentantes usam este teorema para provar que o fluxo 
 
 \subsubsection{Redes residuais}
 
-A maioria dos algoritmos de resolução de problemas de fluxo máximo se baseia no conceito de redes residuais. Uma \textbf{rede residual} $G_f$ consiste em arestas com capacidades que representam como se pode alterar o fluxo das arestas em $G$. A capacidade das arestas da rede residual $G_f$ corresponde à diferença entre a capacidade da aresta original de $G$ e o fluxo $f$ que está passando pela aresta \cite{cormen}. Ou seja:
+A maioria dos algoritmos de resolução de problemas de fluxo máximo se baseia no conceito de redes residuais. Uma \textbf{rede residual} $G_f$ consiste em arestas com capacidades que representam como se pode alterar o fluxo das arestas em $G$. A capacidade residual de um par de vértices é dada por \cite{cormen}:
 
 \begin{equation}
-    c_f(u,v) = c(u,v) - f(u,v)
+    c_f(u,v) =
+        \begin{cases}
+            c(u,v) - f(u,v) & \text{se } (u,v) \in E \\
+            f(v,u) & \text{se } (v,u) \in E \\
+            0 & \text{caso contrário}
+        \end{cases}
 \end{equation}
 
-Quando a aresta $(u,v)$ possui fluxo igual à sua capacidade, então $c_f(u,v) = 0$ e a aresta não é incluída no grafo residual $G_f$
+O primeiro caso indica quanto fluxo ainda cabe na aresta original; o segundo cria uma aresta reversa, que permite cancelar fluxo já enviado. Apenas os pares com $c_f(u,v) > 0$ fazem parte da rede residual $G_f$; em particular, uma aresta cujo fluxo é igual à sua capacidade não é incluída em $G_f$.
 
 \subsubsection{Caminhos aumentantes em redes de fluxo}
 \label{p:ford_fulkerson}
@@ -284,21 +290,22 @@ O Algoritmo~\ref{alg:ford_fulkerson} funciona da seguinte forma \cite{cormen}:
 
 Uma outra variação dos problemas em redes de fluxo em grafos é o problema do fluxo de custo mínimo. Essa variação considera, além das capacidades disponíveis, uma dimensão econômica. Seja $G=(V, E)$ uma rede direcionada onde cada aresta $(u,v)$ possui uma capacidade $c(u,v)$ e um custo unitário $w(u,v)$. O objetivo é transmitir uma quantidade de fluxo pré-determinada $F$ da fonte $s$ ao sorvedouro $t$ com o menor custo total possível.
 
-A formulação linear do problema é dada por \citeonline{ahuja}. O primeiro objetivo é minimizar o custo total do fluxo, que segue a fórmula:
+A formulação linear do problema, em sua forma geral com ofertas e demandas $b(v)$ nos vértices, é dada por \citeonline{ahuja}; aqui se usa o caso particular $b(s) = F$, $b(t) = -F$ e $b(v) = 0$ para os demais vértices. O primeiro objetivo é minimizar o custo total do fluxo, que segue a fórmula:
 
 \begin{equation}
-    \text{Minimizar o custo do fluxo:}\quad z(f) = \sum_{(u,v)\in A} w(u,v) \cdot f(u,v)
+    \text{Minimizar o custo do fluxo:}\quad z(f) = \sum_{(u,v)\in E} w(u,v) \cdot f(u,v)
 \end{equation}
 
 A função a seguir assegura que o nó fonte $s$ gere exatamente a demanda $F$, e que o nó sorvedouro $t$ absorva-a integralmente. 
 
 \begin{equation}
-    \sum_{i,j\in V}f(i,j) - \sum_{k,i\in V}f(k,i) = 
+    \sum_{(v,u)\in E} f(v,u) - \sum_{(u,v)\in E} f(u,v) =
         \begin{cases}
-            F  & \text{se } i = s \\
-            -F & \text{se } j = t \\
+            F  & \text{se } v = s \\
+            -F & \text{se } v = t \\
             0  & \text{caso contrário}
         \end{cases}
+        \qquad \forall\, v \in V
 \end{equation}
 
 Além desta, é importante lembrar da equação \ref{eq:capacity_restraint}, que define que o fluxo em uma aresta não pode exceder a sua capacidade.
@@ -308,7 +315,7 @@ Além desta, é importante lembrar da equação \ref{eq:capacity_restraint}, que
 O critério fundamental para verificar se uma solução é ótima é o \textbf{teorema dos ciclos negativos}:
 
 \begin{quotation}
-    Um fluxo $f$ é uma solução viável para o problema do fluxo de custo mínimo se e somente se ele satisfaz a condição de otimalidade de ciclo negativo: a rede residual $G(f)$ não contém um ciclo de custo negativo \cite{ahuja}
+    Um fluxo viável $f$ é uma solução ótima para o problema do fluxo de custo mínimo se e somente se satisfaz a condição de otimalidade de ciclo negativo: a rede residual $G_f$ não contém ciclo (orientado) de custo negativo \cite{ahuja}
 \end{quotation}
 
 Este teorema é a base dos algoritmos de \textbf{cancelamento de ciclos} (\textit{cycle canceling}), que iterativamente identificam ciclos negativos na rede residual e enviam fluxo através deles para reduzir o custo total da função objetivo até que nenhum ciclo negativo reste.
@@ -514,11 +521,11 @@ As variáveis duais podem ser vistas como \textbf{preços} associados às restri
 \section{Métodos exatos, aproximados e heurísticos}
 \label{sec:tipos_metodo}
 
-Os métodos de solução apresentados nos capítulos seguintes são classificados em três tipos, de acordo com a garantia que oferecem sobre a qualidade da solução \cite{vazirani2001}:
+Os métodos de solução apresentados nos capítulos seguintes são classificados, neste trabalho, em três tipos, de acordo com a garantia que oferecem sobre a qualidade da solução:
 
 \begin{alineas}
     \item \textbf{exato:} sempre encontra uma solução ótima. É o caso, por exemplo, dos algoritmos de Hopcroft-Karp e Húngaro;
-    \item \textbf{aproximado:} encontra, em tempo polinomial, uma solução com qualidade garantida em relação ao ótimo. Em um problema de maximização, um algoritmo é dito uma $\rho$-aproximação, com $0 < \rho \le 1$, se para toda instância a solução $S$ encontrada satisfaz $\mathrm{val}(S) \ge \rho \cdot \mathrm{OPT}$, em que $\mathrm{OPT}$ é o valor da solução ótima. O método guloso simples para emparelhamento de cardinalidade máxima, por exemplo, é uma $\frac{1}{2}$-aproximação;
+    \item \textbf{aproximado:} encontra, em tempo polinomial, uma solução com qualidade garantida em relação ao ótimo. Em um problema de maximização, um algoritmo é dito uma $\rho$-aproximação, com $0 < \rho \le 1$, se para toda instância a solução $S$ encontrada satisfaz $\mathrm{val}(S) \ge \rho \cdot \mathrm{OPT}$, em que $\mathrm{OPT}$ é o valor da solução ótima \cite{vazirani2001}. O método guloso simples para emparelhamento de cardinalidade máxima, por exemplo, é uma $\frac{1}{2}$-aproximação;
     \item \textbf{heurístico:} encontra uma solução viável, geralmente de boa qualidade na prática, mas sem garantia provada de proximidade do ótimo.
 \end{alineas}
 

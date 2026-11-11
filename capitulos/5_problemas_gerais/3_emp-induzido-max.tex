@@ -13,7 +13,7 @@ Seja $G = (V, E)$ um grafo geral. Um subconjunto de arestas $M \subseteq E$ é u
 
 Em termos mais simples, se tomarmos duas arestas quaisquer $\{u, v\}$ e $\{x, y\}$ pertencentes ao emparelhamento induzido, não pode existir no grafo original nenhuma aresta conectando um vértice do par $\{u, v\}$ a um vértice do par $\{x, y\}$. Isso implica que as arestas do emparelhamento devem estar ``topologicamente isoladas'' umas das outras.
 
-\citeonline{cameron} oferece uma caracterização alternativa baseada em distância: um emparelhamento induzido é um conjunto de arestas onde a distância entre quaisquer duas arestas distintas é de pelo menos 2 (ou seja, não há aresta de ligação entre elas).
+\citeonline{stockmeyer} oferecem uma caracterização alternativa baseada em distância: definindo a distância entre duas arestas como a menor distância entre um extremo de uma e um extremo da outra, um emparelhamento induzido é um conjunto de arestas em que quaisquer duas arestas distintas estão a distância pelo menos 2, ou seja, não compartilham vértice nem são ligadas por uma aresta (os autores o chamam de emparelhamento 2-separado).
 
 O \textbf{problema do emparelhamento induzido máximo} consiste em, dado um grafo $G = (V, E)$, encontrar um emparelhamento induzido de maior cardinalidade possível, isto é, que atinja
 \begin{equation}
@@ -158,7 +158,7 @@ Dada a equivalência entre o problema do Emparelhamento Induzido Máximo em $G$ 
 O procedimento geral consiste em selecionar iterativamente uma aresta candidata $e$, adicioná-la à solução e retirar das candidatas a própria $e$ e as arestas que conflitam com ela, isto é, seus vizinhos $N_H(e)$ no grafo de conflitos (Seção~\ref{sec:mim_reducao}). As variantes diferem no critério de seleção da aresta:
 
 \begin{alineas}
-    \item \textbf{guloso aleatório (\textit{random greedy}):} seleciona a próxima aresta uniformemente ao acaso dentre as disponíveis. \citeonline{duckworth} analisaram um algoritmo guloso aleatório em grafos cúbicos aleatórios e mostraram que, quase certamente, ele obtém um emparelhamento induzido com pelo menos $0{,}270n$ arestas, enquanto o máximo tem menos de $0{,}282n$;
+    \item \textbf{guloso aleatório (\textit{random greedy}):} seleciona a próxima aresta uniformemente ao acaso dentre as disponíveis. \citeonline{duckworth} analisaram, em grafos cúbicos aleatórios, um algoritmo guloso aleatório que escolhe ao acaso um vértice de grau dado e uma aresta incidente a ele, e mostraram que, assintoticamente quase certamente, ele obtém um emparelhamento induzido com pelo menos $0{,}270n$ arestas, enquanto o máximo tem menos de $0{,}282n$;
     \item \textbf{guloso de grau mínimo (\textit{min-degree greedy}):} a heurística escolhe a candidata com \textbf{menos conflitos}, isto é, de menor grau no subgrafo $H[C]$ do grafo de conflitos induzido pelas candidatas $C$: é a aresta cuja escolha elimina o menor número de outras candidatas. Esta abordagem é uma adaptação direta da heurística \textit{Min-Degree} (ou \textit{Greedy}) para o problema do Conjunto Independente Máximo.
     \citeonline{halldorsson} estabeleceram os fundamentos teóricos para essa estratégia, demonstrando que priorizar vértices de baixo grau fornece garantias de aproximação superiores em grafos esparsos e de grau limitado. No contexto do MIM, essa lógica se traduz em escolher a aresta com a menor vizinhança em $L(G)^2$, contada apenas entre as candidatas restantes. No caminho da Figura~\ref{fig:mim}, os graus iniciais em $H$ são 2, 3, 4, 3 e 2 para $e_1, \ldots, e_5$; a heurística escolhe $e_1$ (empatada com $e_5$) e descarta $e_2$ e $e_3$; restam $e_4$ e $e_5$, que conflitam entre si, e a escolha de $e_4$ leva ao emparelhamento induzido máximo $\{e_1, e_4\}$.
 \end{alineas}
@@ -169,7 +169,7 @@ As duas variantes compartilham a mesma estrutura e diferem apenas no critério d
     \DontPrintSemicolon
     \SetAlgoLined
 
-    \caption{Heurísticas gulosas aleatória e de grau mínimo para emparelhamento induzido \cite{duckworth, halldorsson}}
+    \caption{Heurísticas gulosas aleatória e de grau mínimo para emparelhamento induzido \cite{halldorsson}}
     \label{alg:mim_greedy}
 
     \KwIn{grafo $G = (V, E)$; regra de escolha \textsc{Aleatória} ou \textsc{GrauMínimo}}
@@ -204,7 +204,7 @@ O Algoritmo~\ref{alg:mim_greedy} funciona da seguinte forma:
 Para superar os ótimos locais frequentemente encontrados pelos métodos gulosos, abordagens iterativas de busca local têm sido aplicadas.
 
 \citeonline{furst} investigaram formalmente o poder da busca local para o Emparelhamento Induzido Máximo. A estratégia analisada consiste em iniciar com um emparelhamento induzido qualquer (ou vazio) e tentar aumentá-lo iterativamente através de melhorias locais simples.
-Eles focaram na análise de grafos $k$-regulares e demonstraram que, embora a busca local possa ficar presa em ótimos locais longe da solução global em grafos gerais, ela oferece garantias de desempenho interessantes para classes específicas (como grafos livres de garras ou $C_4$-free). O algoritmo de busca local proposto tenta adicionar arestas que não violem a restrição induzida e, se necessário, remover um número pequeno de arestas existentes para acomodar a nova inclusão, um processo análogo às trocas (*k-swaps*) em outros problemas combinatórios.
+Eles analisaram, em grafos de grau máximo $d$ (gerais, livres de $C_4$, de $\{C_3, C_4\}$, de $C_5$ e de garras), a busca local de Gotthilf e Lewenstein, e obtiveram, como consequência, razões de aproximação para os grafos $d$-regulares dessas classes. O algoritmo começa com o emparelhamento vazio e, a cada iteração, adiciona uma aresta que mantenha o emparelhamento induzido ou troca uma aresta do emparelhamento por duas arestas de fora, parando quando o tamanho não aumenta, em uma troca de uma aresta por duas análoga às trocas \textit{k-swap} de outros problemas combinatórios.
 
 \begin{table}[H]
     \centering

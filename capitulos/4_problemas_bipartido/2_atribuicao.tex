@@ -215,13 +215,13 @@ Como dito acima, o algoritmo \textit{maximiza} o peso $w_{ij} = -c_{ij}$. As lin
 
 \subsubsection{Jonker-Volgenant} 
 
-O algoritmo de Jonker-Volgenant é uma evolução otimizada para a resolução do problema de atribuição linear, proposto por Roy Jonker e Anton Volgenant em 1987. Ele foi desenvolvido para superar o desempenho prático do método Húngaro, especialmente em grafos densos, combinando a teoria de dualidade com estratégias de inicialização e busca mais eficientes \cite{jonker}.
+O algoritmo de Jonker-Volgenant (LAPJV) foi proposto por Roy Jonker e Anton Volgenant em 1987. É um algoritmo de caminhos aumentantes mínimos que combina novas rotinas de inicialização com uma implementação especial do algoritmo de Dijkstra e que, nos experimentos dos autores, foi uniformemente mais rápido que os melhores algoritmos da literatura, inclusive implementações do método Húngaro, tanto em problemas densos quanto esparsos \cite{jonker}.
 
 Assim como o método Húngaro, este algoritmo mantém os potenciais $u_i$ e $v_j$ da formulação dual (Seção~\ref{sec:lap_pl}) e as condições de folga complementar. No entanto, sua principal distinção conceitual é o uso da estratégia de Caminho Aumentante Mais Curto (\textit{Shortest Augmenting Path}). Ao invés de construir emparelhamentos máximos em fases distintas, o algoritmo foca em encontrar o caminho de custo mínimo que conecta uma linha não atribuída a uma coluna livre.
 
-O processo inicia com heurísticas avançadas (conhecidas como redução de colunas e transferência de redução) para resolver rapidamente as atribuições triviais. Para os vértices restantes, o algoritmo realiza uma busca similar ao algoritmo de Dijkstra: ele explora o grafo para encontrar o caminho aumentante mais curto, atualizando os potenciais duais simultaneamente durante a busca. Isso garante que, a cada iteração, o emparelhamento seja aumentado pelo menor custo possível até que a solução ótima completa seja atingida.
+O processo inicia com heurísticas avançadas (conhecidas como redução de colunas e transferência de redução) para obter uma redução inicial alta da matriz de custos e já fixar parte das atribuições. Para os vértices restantes, o algoritmo realiza uma busca similar ao algoritmo de Dijkstra: ele explora o grafo para encontrar o caminho aumentante mais curto e, ao final da busca, logo antes do aumento, atualiza os potenciais das colunas examinadas. Isso garante que, a cada iteração, o emparelhamento seja aumentado pelo menor custo possível até que a solução ótima completa seja atingida.
 
-A implementação completa deste algoritmo é extensa; o Algoritmo~\ref{alg:jv} apresenta suas quatro fases em alto nível. Sua eficiência prática o torna uma escolha preferida para muitos problemas de atribuição em aplicações reais, especialmente quando comparado ao método Húngaro tradicional \cite{jungnickel}.
+A implementação completa deste algoritmo é extensa; o Algoritmo~\ref{alg:jv} apresenta suas quatro fases em alto nível.
 
 \begin{algorithm}[H]
     \DontPrintSemicolon
@@ -289,7 +289,7 @@ Para resolver problemas de fluxo, podem ser usados algoritmos como o de caminhos
 
 % TODO: Incluir também Out-of-kilter, Simplex, e cost-scaling
 
-O primeiro algoritmo, o de caminhos de custo mínimo sucessivos, foi inicialmente proposto por Jewell, Busacker e Gowen e é uma adaptação do algoritmo de Ford-Fulkerson para incorporar o custo das arestas. Em poucas palavras, ele encontra o caminho de $s$ para $t$ de custo mínimo, envia o máximo fluxo possível ao longo desse caminho, e repete esse processo até que não seja mais possível aumentar o fluxo sem violar as capacidades das arestas \cite{schrijver}.
+O primeiro algoritmo, o de caminhos de custo mínimo sucessivos, deve-se a Ford e Fulkerson, Jewell, Busacker e Gowen e Iri \cite{schrijver}, e adapta o método de caminhos aumentantes de Ford-Fulkerson para incorporar o custo das arestas. Em poucas palavras, ele encontra o caminho de $s$ para $t$ de custo mínimo, envia o máximo fluxo possível ao longo desse caminho, e repete esse processo até que não seja mais possível aumentar o fluxo sem violar as capacidades das arestas \cite{schrijver}.
 
 \begin{algorithm}[H]
     \DontPrintSemicolon
@@ -375,7 +375,7 @@ O Algoritmo~\ref{alg:optflow_dijkstra} é uma adaptação do Algoritmo~\ref{alg:
             }
 
             % Execução do Dijkstra (Lógica omitida, foco no input/output)
-            execute Dijkstra em $N'$ com os pesos $w$, obtendo as distâncias mínimas $d(\cdot)$ a partir de $s$\label{sspd:dij}\;
+            execute Dijkstra em $N'$ com os pesos $\bar{w}$, obtendo as distâncias mínimas $d(\cdot)$ a partir de $s$\label{sspd:dij}\;
 
             \eIf{$t$ não é alcançável a partir de $s$ (isto é, $d(t) = \infty$)\label{sspd:reach}}{
                 $\text{sol} \leftarrow \text{falso}$\label{sspd:fail}\;

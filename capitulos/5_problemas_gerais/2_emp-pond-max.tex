@@ -49,7 +49,7 @@ Para eliminar essas soluções, \citeonline{edmonds} acrescentou as \textbf{desi
 \end{equation}
 Essas desigualdades são válidas para todo emparelhamento: cada aresta escolhida dentro de $U$ cobre dois vértices de $U$, de modo que cabem no máximo $\lfloor |U|/2 \rfloor = (|U| - 1)/2$ delas. E elas cortam a solução fracionária do triângulo: com $U$ igual aos três vértices, a desigualdade exige soma no máximo $1$, e a solução $x_e = 1/2$ soma $3/2$.
 
-O resultado central, conhecido como \textbf{teorema do poliedro do emparelhamento} (\textit{matching polytope theorem}), é que essas desigualdades bastam. O \textbf{poliedro do emparelhamento} de $G$ é o conjunto de todas as combinações convexas dos vetores de emparelhamentos, isto é, dos vetores $x \in \{0, 1\}^E$ com $x_e = 1$ exatamente nas arestas de algum emparelhamento. \citeonline{edmonds} provou que esse poliedro é descrito exatamente pelas restrições $x \ge 0$, de grau e de flor \cite[Corolário 25.1a]{schrijver}. Como consequência, todo vértice do poliedro definido por essas restrições é inteiro, e o PL
+O resultado central, conhecido como \textbf{teorema do poliedro do emparelhamento} (\textit{matching polytope theorem}), é que essas desigualdades bastam. O \textbf{poliedro do emparelhamento} de $G$ é o conjunto de todas as combinações convexas dos vetores de emparelhamentos, isto é, dos vetores $x \in \{0, 1\}^E$ com $x_e = 1$ exatamente nas arestas de algum emparelhamento. Edmonds, que já havia proposto essas restrições em \citeonline{edmonds}, provou em trabalho subsequente que esse poliedro é descrito exatamente pelas restrições $x \ge 0$, de grau e de flor \cite{schrijver}. Como consequência, todo vértice do poliedro definido por essas restrições é inteiro, e o PL
 \begin{equation}
     \begin{aligned}
         \max \quad & \sum_{e \in E} w(e)\, x_e \\
@@ -91,7 +91,7 @@ e a aresta é \textbf{justa} ou \textbf{admissível} (\textit{tight}) quando $\p
     \item todo conjunto com $z_B > 0$ contém exatamente $(|B| - 1)/2$ arestas de $M$, isto é, $M$ emparelha todos os vértices de $B$ menos um.
 \end{enumerate}
 
-O algoritmo de Edmonds é primal-dual \cite{lawler}: ele mantém os duais viáveis e as condições 1 e 3 durante toda a execução e busca satisfazer a condição 2. Na prática, só recebem $z_B > 0$ os conjuntos que formam flores, que satisfazem a condição 3 por definição (Seção~\ref{sec:emp_card_max_geral}). O algoritmo alterna dois estágios, descritos por \citeonline{jungnickel} e \citeonline{schrijver}:
+O algoritmo de Edmonds é primal-dual \cite{lawler}: ele mantém os duais viáveis e as condições 1 e 3 durante toda a execução e busca satisfazer a condição 2. Na prática, só recebem $z_B > 0$ os conjuntos que formam flores, que satisfazem a condição 3 por definição (Seção~\ref{sec:emp_card_max_geral}). O algoritmo alterna dois estágios, descritos por \citeonline{schrijver}:
 
 \begin{enumerate}
     \item \textbf{estágio primal (busca):} usando apenas arestas justas, o algoritmo busca um caminho aumentante a partir dos vértices livres, com a técnica de contração de flores do caso de cardinalidade. Se encontrado, o emparelhamento é aumentado ao longo dele, e as condições 1 e 3 continuam valendo;
@@ -107,11 +107,11 @@ O algoritmo de Edmonds é primal-dual \cite{lawler}: ele mantém os duais viáve
 
 O procedimento resultante é frequentemente chamado de \textbf{Algoritmo de Blossom Ponderado} ou simplesmente Algoritmo de Edmonds para Emparelhamento Ponderado.
 
-A implementação original de Edmonds era polinomial, $O(V^4)$: calculando $\delta$ diretamente a cada ajuste dual, em $O(E)$, ela custa $O(V^2 E)$, que em grafos densos é $O(V^4)$, como detalhado ao final da explicação do Algoritmo~\ref{alg:edmonds_weighted} \cite{galil_micali_gabow}. \citeonline{lawler} apresentou uma implementação $O(V^3)$, que por muito tempo foi o padrão em livros didáticos.
+A implementação original de Edmonds era polinomial, $O(V^4)$: calculando $\delta$ diretamente a cada ajuste dual, em $O(E)$, ela custa $O(V^2 E)$, que em grafos densos é $O(V^4)$, como detalhado ao final da explicação do Algoritmo~\ref{alg:edmonds_weighted} \cite{galil_micali_gabow}. \citeonline{lawler} apresentou uma implementação $O(V^3)$, obtida também, de forma independente, por Gabow \cite{ahuja}.
 
-A variante $O(V^3)$ descrita por Lawler (1976) para o emparelhamento ponderado utiliza uma abordagem primal-dual rigorosa. O algoritmo mantém um conjunto de arestas admissíveis (custo reduzido nulo) baseadas em variáveis duais de vértices ($y_i$) e de subconjuntos ímpares ($z_B$). A cada iteração onde a busca por caminhos aumentantes falha, o algoritmo calcula um escalar crítico $\delta$ baseado nas folgas das arestas incidentes à árvore alternante atual (conjunto $S$). A atualização dual subsequente ($y_i \leftarrow y_i \pm \delta$, $z_B \leftarrow z_B \pm 2\delta$) garante o surgimento de novas arestas admissíveis ou a expansão de \textbf{flores} com dual nulo, mantendo a complexidade cúbica através do gerenciamento eficiente dos valores de folga mínima (\textbf{\textit{slack}}) para vértices fora da árvore.
+A variante $O(V^3)$ descrita por \citeonline{lawler} para o emparelhamento ponderado utiliza uma abordagem primal-dual rigorosa. O algoritmo mantém um conjunto de arestas admissíveis (custo reduzido nulo) baseadas em variáveis duais de vértices ($y_i$) e de subconjuntos ímpares ($z_B$). A cada iteração onde a busca por caminhos aumentantes falha, o algoritmo calcula um escalar crítico $\delta$ baseado nas folgas das arestas incidentes à árvore alternante atual (conjunto $S$). A atualização dual subsequente ($y_i \leftarrow y_i \pm \delta$, $z_B \leftarrow z_B \pm 2\delta$) garante o surgimento de novas arestas admissíveis ou a expansão de \textbf{flores} com dual nulo, mantendo a complexidade cúbica através do gerenciamento eficiente dos valores de folga mínima (\textbf{\textit{slack}}) para vértices fora da árvore.
 
-Lawler também destaca que a manipulação das variáveis duais das flores ($z_B$) é o que permite ao algoritmo ``pagar'' o custo de usar arestas dentro de estruturas cíclicas ímpares. Quando uma flor é formada durante a busca, ela começa com dual $z_B = 0$, que cresce nos ajustes em que a flor é externa; quando ela é interna e seu dual volta a zero, a flor pode ser desfeita (expandida) sem violar a viabilidade dual.
+As variáveis duais das flores ($z_B$) seguem uma regra própria \cite{lawler}. Quando uma flor é formada durante a busca, ela começa com dual $z_B = 0$, que cresce nos ajustes em que a flor é externa; quando ela é interna e seu dual volta a zero, a flor pode ser desfeita (expandida) sem violar a viabilidade dual.
 
 O Algoritmo~\ref{alg:edmonds_weighted} resume esse esquema primal-dual em alto nível, omitindo as estruturas de dados de contração e expansão de flores. Nele, $\pi_{uv}$ é a folga da aresta $\{u, v\}$, definida na Equação~\eqref{eq:folga_aresta}; uma aresta é justa quando $\pi_{uv} = 0$.
 
@@ -165,7 +165,7 @@ O Algoritmo~\ref{alg:edmonds_weighted} alterna entre o estágio primal e o está
 
 \subsection{Melhorias}
 
-Desenvolvimentos posteriores melhoraram as estruturas de dados que gerenciam as folgas e a contração de flores. \citeonline{galil_micali_gabow} mantêm as folgas em filas de prioridade generalizadas, em que cada operação custa $O(\log V)$; como há $O(V)$ estágios, um por aumento, e cada estágio realiza $O(E)$ operações nessas filas, o total é $O(EV \log V)$, melhor que $O(V^3)$ em grafos esparsos. \citeonline{gabow1990} reduziu o custo de cada estágio para $O(E + V \log V)$, o mesmo de um Dijkstra com \textit{heap} de Fibonacci, o que leva a $O(V(E + V \log V))$. Para pesos inteiros, algoritmos de escalonamento de custos atingem limites ainda menores, que dependem também do maior peso \cite{gabow1990}.
+Desenvolvimentos posteriores melhoraram as estruturas de dados que gerenciam as folgas e a contração de flores. \citeonline{galil_micali_gabow} mantêm as folgas em filas de prioridade generalizadas, em que cada operação custa $O(\log V)$; como há $O(V)$ estágios, um por aumento, e cada estágio realiza $O(E)$ operações nessas filas, o total é $O(EV \log V)$, melhor que $O(V^3)$ em grafos esparsos. \citeonline{gabow1990} reduziu o custo de cada estágio para $O(E + V \log V)$, o mesmo de um Dijkstra com \textit{heap} de Fibonacci, o que leva a $O(V(E + V \log V))$. Para pesos inteiros, algoritmos de escalonamento de custos, como o de Gabow e Tarjan, atingem limites que dependem também do maior peso $N$ e que são ainda menores quando $N$ é polinomial em $V$ \cite{gabow1990}.
 
 Apesar de polinomial, o algoritmo é difícil de implementar corretamente: ele combina a contração de flores do caso de cardinalidade com o ajuste das variáveis duais. Um reflexo disso é que poucas implementações públicas independentes foram encontradas; a do NetworkX, por exemplo, é uma adaptação da de van Rantwijk (Seção~\ref{sec:proveniencia}).
 
@@ -180,7 +180,7 @@ Apesar de polinomial, o algoritmo é difícil de implementar corretamente: ele c
 \subsection{Algoritmos aproximados}
 \label{sec:emp_pond_max_aprox}
 
-Aqui também pode ser usado o método guloso ordenado, descrito na seção \ref{p:gulosa_ordenada}, com a mesma complexidade $O(E \log E)$, dominada pela ordenação. No problema de peso máximo, ao contrário da atribuição de custo mínimo, ele tem garantia de aproximação: o emparelhamento obtido tem pelo menos metade do peso máximo, pois cada aresta da solução ótima que fica de fora é bloqueada por uma aresta escolhida antes e, portanto, de peso maior ou igual, e cada aresta escolhida bloqueia no máximo duas arestas da solução ótima \cite{drake}. Além dele, há:
+Aqui também pode ser usado o método guloso ordenado, descrito na seção \ref{p:gulosa_ordenada}, com a mesma complexidade $O(E \log E)$, dominada pela ordenação. No problema de peso máximo, ao contrário da atribuição de custo mínimo, ele tem garantia de aproximação: o emparelhamento obtido tem pelo menos metade do peso máximo, pois cada aresta da solução ótima que fica de fora é bloqueada por uma aresta escolhida antes e, portanto, de peso maior ou igual, e cada aresta escolhida bloqueia no máximo duas arestas da solução ótima. Esse resultado é atribuído a \citeonline{avis} e é mencionado também por \citeonline{drake}. Além dele, há:
 
 \subsubsection{Algoritmo de Crescimento de Caminho (Path Growing)}
 
@@ -198,7 +198,7 @@ Similar ao algoritmo descrito na seção \ref{p:h_path_growing_card}, esta tamb�
     \item compare o peso total de $M_1$ e $M_2$. Adicione o conjunto mais pesado à solução final e remova os vértices do grafo.
 \end{enumerate}
 
-A diferença para a versão de emparelhamento de cardinalidade máxima é o passo 5, onde os pesos são somados para escolher o melhor conjunto. Garante emparelhamento de pelo menos $1/2$ do peso máximo \cite{drake}.
+A diferença para a versão de emparelhamento de cardinalidade máxima é o passo 5, onde os pesos são somados para escolher o melhor conjunto. Garante emparelhamento de pelo menos $1/2$ do peso máximo, como provado por \citeonline[Teorema~2]{drake}.
 
 O Algoritmo~\ref{alg:path_growing} corresponde à versão original de \citeonline{drake}, que é a implementada neste trabalho. Nela, os conjuntos $M_1$ e $M_2$ são mantidos ao longo de todos os caminhos e o mais pesado é retornado ao final, em vez de a escolha ser feita caminho a caminho como na descrição acima; ambas as versões têm a mesma garantia de aproximação.
 
@@ -209,7 +209,7 @@ O Algoritmo~\ref{alg:path_growing} corresponde à versão original de \citeonlin
     \caption{Algoritmo Path Growing \cite{drake}}
     \label{alg:path_growing}
 
-    \KwIn{grafo $G = (V, E)$ com pesos $w: E \to \mathbb{R}$}
+    \KwIn{grafo $G = (V, E)$ com pesos $w: E \to \mathbb{R}_{\ge 0}$}
     \KwOut{emparelhamento $M$ com $w(M) \ge \frac{1}{2} w(M^*)$}
     $M_1 := \emptyset$; $M_2 := \emptyset$; $i := 1$\label{pg:init}\;
     \While{$E \neq \emptyset$\label{pg:outer}}{
@@ -232,7 +232,7 @@ As etapas do Algoritmo~\ref{alg:path_growing} são as seguintes:
     \item \textbf{linhas~\ref{pg:grow}--\ref{pg:heavy}:} o caminho cresce a partir do vértice atual $x$ pela aresta mais pesada incidente a ele, que leva ao vizinho $y$;
     \item \textbf{linha~\ref{pg:alt}:} a aresta escolhida entra em $M_i$, e o índice alterna entre $1$ e $2$ ($i := 3 - i$). Assim, as arestas do caminho são distribuídas alternadamente entre $M_1$ e $M_2$; como duas arestas consecutivas do caminho vão para conjuntos diferentes, cada um deles continua sendo um emparelhamento;
     \item \textbf{linhas~\ref{pg:remove}--\ref{pg:advance}:} o vértice $x$ é removido do grafo com todas as suas arestas, o que impede que o caminho volte a ele, e o caminho continua a partir de $y$. Quando $y$ não tem mais vizinhos, o laço interno termina e um novo caminho é iniciado na linha~\ref{pg:start};
-    \item \textbf{linha~\ref{pg:ret}:} retorna-se o mais pesado dos dois emparelhamentos. Para a garantia de aproximação, cada aresta do grafo é removida junto com algum vértice $x$ na linha~\ref{pg:remove}, e a aresta escolhida nesse passo é a mais pesada entre as que são removidas com ele. Como cada vértice é removido uma única vez e cada aresta da solução ótima $M^*$ pode ser atribuída a um extremo distinto removido, $w(M_1) + w(M_2) \ge w(M^*)$, e o mais pesado dos dois tem pelo menos metade do peso ótimo \cite{drake};
+    \item \textbf{linha~\ref{pg:ret}:} retorna-se o mais pesado dos dois emparelhamentos. Para a garantia de aproximação, cada aresta do grafo é removida junto com algum vértice $x$ na linha~\ref{pg:remove}, e a aresta escolhida nesse passo é a mais pesada entre as que são removidas com ele. Como cada vértice é removido uma única vez e cada aresta da solução ótima $M^*$ pode ser atribuída a um extremo distinto removido, $w(M_1) + w(M_2) \ge w(M^*)$, e o mais pesado dos dois tem pelo menos metade do peso ótimo \cite[Teorema~2]{drake};
     \item \textbf{complexidade:} cada vértice é removido uma vez, e a escolha da aresta mais pesada percorre a lista de adjacência do vértice atual, de modo que cada aresta é examinada um número constante de vezes. Mantendo uma lista dos vértices com grau positivo para a linha~\ref{pg:start}, o custo total é $O(V + E)$, linear no tamanho do grafo, sem a ordenação $O(E \log E)$ do método guloso ordenado.
 \end{alineas}
 

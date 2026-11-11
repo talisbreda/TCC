@@ -17,7 +17,7 @@ Métodos de \textit{threshold} funcionam alternando entre duas fases. A primeira
 
 Para selecionar o valor limite $c\ast$, pode-se usar uma busca binária entre o menor e o maior peso das arestas do grafo original. A cada iteração, o valor de $c\ast$ é ajustado com base na existência ou não de um emparelhamento perfeito no grafo construído. Esse processo continua até que o valor ótimo seja encontrado. \citeonline{burkard}, que descreve esse método, utiliza um algoritmo baseado em matrizes para decidir se um emparelhamento é perfeito ou não, porém qualquer algoritmo clássico de emparelhamento em grafos bipartidos, como os definidos na seção \ref{sec:algos_exatos_emp_card_max}, como o de Hopcroft-Karp, pode ser usado. Para uma matriz de custos $n \times n$, as técnicas descritas pelo autor levam o algoritmo a uma complexidade de tempo $O(n^{2.5} / \sqrt{\log n})$; a versão com Hopcroft-Karp apresentada a seguir tem complexidade $O(n^{2.5} \log n)$.
 
-\citeonline{lawler} menciona um método de \textit{threshold} para solução do problema de atribuição gargalo, porém a definição de \textit{threshold} dele é levemente diferente, referindo-se ao valor dinâmico do rótulo de um vértice durante busca de caminhos. O algoritmo que ele descreve se assemelha mais aos algoritmos de caminhos aumentantes, que serão discutidos na seção \ref{sec:caminhos_aumentantes_min_max}.
+\citeonline{lawler} descreve um método de \textit{threshold} para a versão de maximização: parte de um limiar $W$ grande, procura caminhos aumentantes apenas no subgrafo das arestas de peso maior ou igual a $W$ e, quando não há aumento possível, reduz $W$ apenas o necessário, reaproveitando as árvores alternantes já construídas. Em vez de ser escolhido por busca binária, o limiar é ajustado durante a própria busca de caminhos, e o autor observa que o algoritmo resultante se assemelha a um algoritmo de caminhos aumentantes do tipo Dijkstra, discutido na seção \ref{sec:caminhos_aumentantes_min_max}.
 
 \begin{algorithm}[H]
     \DontPrintSemicolon
@@ -78,12 +78,12 @@ O pseudocódigo segue a formulação de \citeonline{burkard}, que minimiza o mai
 Assim como os métodos de \textit{threshold}, o método dual também define um valor limite $c\ast$. No entanto, ao invés de 'chutar' um valor usando busca binária, este método define o valor inicial de $c\ast$ como sendo o menor valor possível que ele pode assumir. Olhando para a matriz de custos, esse valor é o máximo entre os mínimos de cada linha e cada coluna da matriz:
 
 \begin{equation}
-    c\ast = \max \left\{ \max_{i} (\min_{j} c_{ik}), \max_{j} (\min_{i} c_{kj}) \right\}
+    c\ast = \max \left\{ \max_{i} \min_{j} c_{ij},\ \max_{j} \min_{i} c_{ij} \right\}
 \end{equation}
 
 Com o limite definido, verifica-se se é possível encontrar um emparelhamento perfeito no grafo bipartido formado pelas arestas cujo peso é menor ou igual a $c\ast$, usando os mesmos algoritmos de antes. Se um emparelhamento perfeito for encontrado, então $c\ast$ é a solução ótima. Caso contrário, é necessário aumentar o valor de $c\ast$, e para isso usa-se o teorema de Kőnig, definido na seção \ref{p:teorema_konig}. 
 
-Todas as arestas $c_{ij} > c\ast$ estão conectadas a um conjunto de linhas $I$ e um conjunto de colunas $J$. Essas linhas e colunas ``cobrem'' todas as arestas do grafo atual. Para aumentar o valor de $c\ast$, é preciso adicionar uma nova aresta que não esteja coberta por esses conjuntos. Procura-se o menor peso entre as arestas não cobertas, ou seja, aquelas que não pertencem às linhas em $I$ nem às colunas em $J$. Esse valor se torna o novo $c\ast$:
+As arestas com $c_{ij} \le c\ast$ são cobertas por um conjunto de linhas $I$ e um conjunto de colunas $J$, que formam uma cobertura mínima de vértices do grafo atual; todas as posições não cobertas têm custo maior que $c\ast$. Para aumentar o valor de $c\ast$, é preciso adicionar uma nova aresta que não esteja coberta por esses conjuntos. Procura-se o menor peso entre as arestas não cobertas, ou seja, aquelas que não pertencem às linhas em $I$ nem às colunas em $J$. Esse valor se torna o novo $c\ast$:
 
 \begin{equation}
     Novo\space c\ast = \min_{i \notin I, j \notin J} c_{ij}
@@ -137,10 +137,10 @@ O método dual não foi implementado no ambiente de testes deste trabalho. Para 
 \subsubsection{Método de caminhos aumentantes}
 \label{sec:caminhos_aumentantes_min_max}
 
-Ao contrário do método dual, que ajusta um limiar global para todo o grafo, o método de caminhos aumentantes é construtivo. Ele inicia com um emparelhamento vazio e busca aumentar sua cardinalidade iterativamente, adicionando um par de vértices de cada vez. O objetivo central em cada passo é encontrar um caminho aumentante $P$ que conecte uma linha livre a uma coluna livre, de tal forma que a capacidade desse caminho seja mínima. A capacidade aqui é definida pelo peso da aresta mais cara contida no caminho:
+Ao contrário do método dual, que ajusta um limiar global para todo o grafo, o método de caminhos aumentantes é construtivo. Ele parte de um limitante inferior $c\ast$ e de um emparelhamento máximo no grafo das arestas de custo até $c\ast$, e aumenta sua cardinalidade iterativamente, adicionando um par de vértices de cada vez. O objetivo central em cada passo é encontrar um caminho aumentante $P$ que conecte uma linha livre a uma coluna livre, de tal forma que a capacidade desse caminho seja mínima. A capacidade aqui é definida pelo peso da aresta mais cara do caminho que entra no emparelhamento, já que as arestas que saem dele não contam para o gargalo \cite{burkard}:
 
 \begin{equation}     
-    cap(P) = \max_{\{i,j\} \in P} c_{ij} 
+    cap(P) = \max_{\{i,j\} \in P \setminus M} c_{ij} 
 \end{equation}
 
 Para encontrar tal caminho, utiliza-se uma adaptação do algoritmo de Dijkstra. Em vez de somar os pesos das arestas, mantém-se para cada vértice um valor de rótulo que representa o ``gargalo'' mínimo necessário para alcançá-lo. Durante a busca, ao tentar estender o caminho de um nó $u$ (com rótulo $d_u$) para um vizinho $v$ através da aresta $\{u,v\}$, o custo não é somado, mas sim comparado. O novo custo potencial para atingir $v$ é o máximo entre o gargalo já existente até $u$ e o peso da nova aresta:
@@ -266,7 +266,7 @@ A heurística por arrependimento evita esse defeito decidindo primeiro as linhas
     r_i = c_i^{(2)} - c_i^{(1)},
     \label{eq:arrependimento}
 \end{equation}
-isto é, o quanto o custo de $i$ aumenta se a sua melhor coluna for ocupada por outra linha. Esse valor é o \textit{custo de oportunidade} de não lhe dar essa coluna agora. Escolhe-se a linha de maior arrependimento e ela é atribuída à sua melhor coluna livre; se só resta uma coluna livre, o arrependimento é considerado infinito, pois a linha não tem alternativa. O critério é a adaptação, para o problema de gargalo, da heurística HGAP proposta por \citeonline{martello} para o problema de atribuição generalizada, que a cada passo atribui a tarefa com a maior diferença entre a sua melhor e a sua segunda melhor opção.
+isto é, o quanto o custo de $i$ aumenta se a sua melhor coluna for ocupada por outra linha. Esse valor é o \textit{custo de oportunidade} de não lhe dar essa coluna agora. Escolhe-se a linha de maior arrependimento e ela é atribuída à sua melhor coluna livre; se só resta uma coluna livre, o arrependimento é considerado infinito, pois a linha não tem alternativa. O critério é a adaptação, para o problema de gargalo, da heurística HGAP de Martello e Toth para o problema de atribuição generalizada, descrita por \citeonline{martello}, que a cada passo atribui a tarefa com a maior diferença entre a sua melhor e a sua segunda melhor opção.
 
 O Algoritmo~\ref{alg:lbap_gulosos} apresenta as duas heurísticas.
 
@@ -274,7 +274,7 @@ O Algoritmo~\ref{alg:lbap_gulosos} apresenta as duas heurísticas.
     \DontPrintSemicolon
     \SetAlgoLined
 
-    \caption{Heurísticas gulosas para o LBAP: simples e por arrependimento \cite{martello}}
+    \caption{Heurísticas gulosas para o LBAP: simples e por arrependimento}
     \label{alg:lbap_gulosos}
 
     \Fn{Guloso($C$)}{
