@@ -287,8 +287,6 @@ Similarmente ao que foi feito para o problema de emparelhamento de cardinalidade
 
 Para resolver problemas de fluxo, podem ser usados algoritmos como o de caminhos de custo mínimo sucessivos (\textit{successive shortest paths}) ou o algoritmo de cancelamento de ciclos (\textit{cycle canceling}) \cite{schrijver}.
 
-% TODO: Incluir também Out-of-kilter, Simplex, e cost-scaling
-
 O primeiro algoritmo, o de caminhos de custo mínimo sucessivos, deve-se a Ford e Fulkerson, Jewell, Busacker e Gowen e Iri \cite{schrijver}, e adapta o método de caminhos aumentantes de Ford-Fulkerson para incorporar o custo das arestas. Em poucas palavras, ele encontra o caminho de $s$ para $t$ de custo mínimo, envia o máximo fluxo possível ao longo desse caminho, e repete esse processo até que não seja mais possível aumentar o fluxo sem violar as capacidades das arestas \cite{schrijver}.
 
 \begin{algorithm}[H]
@@ -418,6 +416,33 @@ Assim como no problema de emparelhamento de cardinalidade máxima, as soluções
 
 Similar ao método guloso simples descrito na seção \ref{p:h_gulosa_simples}, com a diferença de que a ordem das arestas não é mais arbitrária, e sim decrescente por peso (ou crescente por custo, na atribuição de custo mínimo). A ordenação das arestas custa $O(E \log E)$; a passada seguinte é a do guloso simples, que examina cada aresta uma vez e, com um vetor de marcas, custa $O(V + E)$. A ordenação domina, e o total é $O(E \log E)$.
 
+\begin{algorithm}[H]
+    \DontPrintSemicolon
+    \SetAlgoLined
+
+    \caption{Método guloso ordenado \cite{avis}}
+    \label{alg:guloso_ordenado}
+
+    \KwIn{grafo $G = (V, E)$ com pesos (ou custos) nas arestas}
+    \KwOut{emparelhamento maximal $M$}
+    $M := \emptyset$\label{go:init}\;
+    ordene $E$ por peso decrescente (custo crescente, na atribuição)\label{go:sort}\;
+    \ForEach{aresta $\{u, v\} \in E$, na ordem obtida\label{go:for}}{
+        \If{$u$ e $v$ estão ambos livres\label{go:test}}{
+            $M := M \cup \{\{u, v\}\}$; marque $u$ e $v$ como emparelhados\label{go:add}\;
+        }
+    }
+    \KwRet $M$\label{go:ret}\;
+\end{algorithm}
+
+O Algoritmo~\ref{alg:guloso_ordenado} funciona da seguinte forma:
+
+\begin{alineas}
+    \item \textbf{linhas~\ref{go:init}--\ref{go:sort}:} o emparelhamento começa vazio, e as arestas são ordenadas uma única vez;
+    \item \textbf{linhas~\ref{go:for}--\ref{go:add}:} a passada é a do método guloso simples (Algoritmo~\ref{alg:greedy_mcm}), agora na ordem obtida: a aresta entra se os seus dois extremos estão livres e nunca é reconsiderada se for rejeitada;
+    \item \textbf{linha~\ref{go:ret}:} como no guloso simples, nenhuma aresta fica com os dois extremos livres, e o emparelhamento retornado é maximal. Numa matriz de custos completa, isso significa uma atribuição perfeita.
+\end{alineas}
+
 Diferentemente do problema de peso máximo (Seção~\ref{sec:emp_pond_max_aprox}), porém, na atribuição de custo mínimo o método não tem garantia de aproximação. Como a solução precisa ser um emparelhamento perfeito, as arestas baratas escolhidas no início podem obrigar o uso de arestas arbitrariamente caras no final. Por exemplo, na matriz de custos $\begin{bmatrix} 0 & 1 \\ 1 & K \end{bmatrix}$, o método escolhe primeiro a aresta de custo $0$ e é forçado a completar a atribuição com a de custo $K$, enquanto o ótimo custa $2$; a razão $K/2$ cresce sem limite com $K$. Por isso, nesse problema, o método é classificado como heurística (Seção~\ref{sec:tipos_metodo}).
 
 % É EXATO
@@ -475,13 +500,6 @@ Diferentemente do problema de peso máximo (Seção~\ref{sec:emp_pond_max_aprox}
 
 % A complexidade do algoritmo (usando $\epsilon$-scaling) é de $O(N \cdot E \log(C))$, onde $C$ é o maior custo da aresta. Uma melhoria significativa dos algoritmos $O(N^3)$, como o Método Húngaro. Além disso, o algoritmo é paralelizável, pois permite que as pessoas façam lances simultaneamente, sendo ideal para aplicações onde é possível utilizar GPUs ou clusters distribuídos para o processamento.
 
-% TODO: (pós TCC I): aproximação via Sinkhorn
-% #### F. Aproximação via Sinkhorn (Soft Assignment)
-% Muito popular atualmente em *Deep Learning* e Visão Computacional.
-% * **Funcionamento:** Relaxa a restrição de "inteiro" (0 ou 1) para contínuo (probabilidade). Aplica normalização iterativa de linhas e colunas na matriz de custos (Algoritmo de Sinkhorn-Knopp).
-% * **Resultado:** Gera uma matriz duplamente estocástica que aproxima a permutação ótima. Uma passagem final gulosa converte isso em uma atribuição discreta.
-% * **Complexidade:** $O(k \cdot N^2)$ onde $k$ é pequeno. Muito rápido em hardware paralelo.
-
 \begin{table}[H]
     \centering
     \caption{Algoritmos para problema de atribuição}
@@ -511,7 +529,7 @@ Diferentemente do problema de peso máximo (Seção~\ref{sec:emp_pond_max_aprox}
         Utiliza potenciais de vértices para manter custos reduzidos não-negativos, permitindo o uso do eficiente Dijkstra para aumentos sucessivos. \\
         \addlinespace
         
-        Gulosa ordenada & $O(E \log E)$ & Heur. & Não & 
+        Gulosa ordenada & $O(E \log E)$ & Heur. & Sim & 
         Ordena as arestas por peso decrescente e seleciona iterativamente as disponíveis. \\
 
         \bottomrule

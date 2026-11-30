@@ -123,7 +123,9 @@ todas as instâncias esparsas e só o perde por uma aresta no grafo denso, em
 $n = 250$ (249 de 250), resultado da regra dos vértices de grau um, que domina
 em grafos esparsos. Em tempo, porém, a implementação avaliada do Karp-Sipser, de
 complexidade $O(V \cdot E)$, fica próxima da do Hopcroft-Karp, enquanto o guloso é
-de cinquenta a cem vezes mais rápido que ambos.
+de cinquenta a cem vezes mais rápido que ambos. Essas proporções valem para os três
+grafos avaliados; em famílias construídas contra cada método, o guloso cai para
+metade do ótimo e o Karp-Sipser para três quartos (Seção~\ref{sec:res_adversarial}).
 
 % ---------------------------------------------------------------------------
 \section{Atribuição linear}
@@ -145,29 +147,38 @@ As tabelas de qualidade
 (Tabelas~\ref{tab:assignment-matriz-1-densa-uniforme-custo-in-1-100-qualidade},
 \ref{tab:assignment-matriz-2-permutacao-barata-otimo-n-qualidade}
 e~\ref{tab:assignment-matriz-3-estruturada-custo-i-j-1-qualidade}) mostram que
-todos os algoritmos que concluem atingem o custo ótimo, de modo que a comparação
+todos os algoritmos exatos que concluem atingem o custo ótimo, de modo que a comparação
 recai sobre o tempo. Nas matrizes~2 e~3, o ótimo é conhecido de antemão e vale $n$,
 pois a permutação barata e a diagonal da matriz estruturada têm custo 1 em cada
 linha; na matriz~1, ele é dado pelos algoritmos exatos, que concordam entre si.
 
 Entre as quatro implementações do método Húngaro, obtidas de autores distintos
 para exatamente o mesmo algoritmo, observa-se variação de mais de uma ordem de
-grandeza: nas matrizes~2 e~3, em $n = 250$, a \texttt{mayorx} leva 17~ms e a
-\texttt{benchaplin} cerca de 1{,}2~s, uma diferença de quase setenta vezes. A estrutura da matriz também pesa, mas de forma desigual
+grandeza: nas matrizes~2 e~3, em $n = 250$, a \texttt{mayorx} leva de 17 a 21~ms e a
+\texttt{benchaplin} cerca de 1{,}2~s, uma diferença de 56 a 72 vezes. A estrutura da matriz também pesa, mas de forma desigual
 entre as implementações. Na matriz aleatória
 (Tabela~\ref{tab:assignment-matriz-1-densa-uniforme-custo-in-1-100-tempo-python}),
 a \texttt{munkres} leva 680~ms em $n = 250$, cerca de dezenove vezes o seu tempo
 nas matrizes estruturadas
 (Tabelas~\ref{tab:assignment-matriz-2-permutacao-barata-otimo-n-tempo-python}
 e~\ref{tab:assignment-matriz-3-estruturada-custo-i-j-1-tempo-python}), enquanto a
-\texttt{mayorx} fica apenas cinco vezes mais lenta. O caminho mínimo sucessivo,
-por sua vez, praticamente não é afetado pela estrutura (de 213 a 235~ms em
+\texttt{mayorx} fica apenas de quatro a cinco vezes mais lenta. O caminho mínimo sucessivo,
+por sua vez, praticamente não é afetado pela estrutura (de 211 a 249~ms em
 $n = 100$), pois o custo do SPFA depende do grafo residual, e não dos valores dos
 custos; ainda assim, a partir de $n = 50$ é mais lento que a \texttt{munkres}, a
 \texttt{hunalgorithm} e a \texttt{mayorx} sempre que elas concluem. As matrizes~2 e~3 produzem tempos quase idênticos em todas as
 implementações. As implementações de núcleo compilado (SciPy e Jonker-Volgenant) ficam bem
 abaixo de todas as interpretadas, como mostra a Figura~\ref{fig:cresc-assignment}
 para a matriz~1.
+
+A heurística gulosa ordenada, sem garantia de aproximação neste problema
+(Seção~\ref{p:gulosa_ordenada}), encontra o ótimo nas matrizes~2 e~3, em que as
+posições de custo 1 formam uma atribuição completa e são escolhidas primeiro. Na
+matriz aleatória, porém, as últimas linhas ficam com as colunas que sobram, e o
+custo obtido fica entre 1{,}5 e 2{,}2 vezes o ótimo, tendendo a crescer com $n$
+(Tabela~\ref{tab:assignment-matriz-1-densa-uniforme-custo-in-1-100-qualidade}).
+Em $n = 250$, ela leva 30~ms na matriz aleatória, menos que qualquer Húngaro
+interpretado.
 
 Os defeitos das implementações \texttt{benchaplin} e \texttt{hunalgorithm}, marcados como
 \texttt{BugAttr} e \texttt{BugPerc} nas
@@ -298,13 +309,23 @@ do algoritmo de Edmonds concordam em todas as instâncias. No grafo denso, o
 emparelhamento é sempre perfeito ($\lfloor n/2 \rfloor$ arestas); no esparso, os
 vértices isolados e as componentes pequenas do grafo aleatório em geral o impedem,
 e o máximo tem entre 41 e 50\% de $n$ arestas. O tempo, porém, separa as duas implementações de forma
-drástica. A implementação avaliada do Blossom é 33 vezes mais lenta que a do
+drástica. A implementação avaliada do Blossom é 40 vezes mais lenta que a do
 NetworkX no grafo esparso e cerca de 1\,300 vezes mais lenta no denso, em
-$n = 100$. No grafo denso, seu tempo vai de 0{,}34~s em $n = 50$ para 9{,}5~s em
+$n = 100$. No grafo denso, seu tempo vai de 0{,}34~s em $n = 50$ para 9{,}6~s em
 $n = 100$, um fator de 28 ao dobrar o tamanho, muito acima dos 8 esperados para um
 algoritmo $O(V^3)$. Assim como no Gale-Shapley orientado a objetos, o resultado
 indica um sobrecusto da implementação, e não do algoritmo, já que o NetworkX
 implementa o mesmo método e se mantém abaixo de 13~ms em todas as instâncias.
+
+Nos grafos aleatórios, os três métodos aproximados ficam sempre acima da garantia
+de metade da cardinalidade máxima, que só atingem nas famílias adversárias
+(Seção~\ref{sec:res_adversarial}). O algoritmo de Karp-Sipser encontra o ótimo em todos os
+tamanhos a partir de $n = 20$ no grafo esparso e de $n = 30$ no denso, e o método
+guloso obtém de 80 a 100\% do ótimo. O crescimento de caminho, com pesos
+unitários, é o mais fraco dos três: de 60 a 78\% no grafo esparso e de 60 a
+100\% no denso. Os três são muito mais rápidos que os exatos: em $n = 100$, o
+Karp-Sipser leva 0{,}09~ms no grafo esparso e 0{,}5~ms no denso, contra 3{,}2 e
+7{,}5~ms do NetworkX.
 
 \input{results/tex/general-peso-esparso-grau-3-tempo-python}
 \input{results/tex/general-peso-esparso-grau-3-qualidade}
@@ -319,9 +340,16 @@ correspondente do NetworkX. Como a rotina do NetworkX é uma adaptação desse m
 código (Seção~\ref{sec:proveniencia}), a diferença vem das alterações feitas na
 biblioteca, e não do algoritmo; quais alterações pesam mais não foi medido.
 O algoritmo aproximado Path Growing é de vinte a sessenta vezes mais rápido que os
-exatos em $n = 100$ e entrega uma fração elevada do peso ótimo, sempre bem acima da
-sua garantia teórica de metade: entre 78 e 93\% no grafo esparso e entre 84 e 95\%
+exatos em $n = 100$ e entrega, nos grafos aleatórios, uma fração elevada do peso
+ótimo, sempre bem acima da sua garantia teórica de metade: entre 78 e 93\% no grafo esparso e entre 84 e 95\%
 no denso, em que a qualidade é, portanto, um pouco superior.
+O método guloso ordenado iguala ou supera o Path Growing em qualidade em todos os
+tamanhos, com 88 a 96\% do ótimo no grafo esparso e 87 a 96\% no denso, e, nesta
+implementação, também em tempo: em $n = 100$, leva 0{,}03 e 0{,}38~ms, contra
+0{,}24 e 1{,}35~ms do Path Growing. A ordenação é feita pela rotina nativa da
+linguagem, implementada em C, enquanto o crescimento dos caminhos é um laço
+interpretado; nos tamanhos avaliados, essa diferença de constante pesa mais que o
+fator $\log E$ da ordenação.
 
 % ---------------------------------------------------------------------------
 \section{Emparelhamento induzido máximo}
@@ -369,6 +397,38 @@ obtém 81\% do resultado da de grau mínimo no grafo esparso, 76\% no médio e 6
 denso. A vantagem da heurística de grau mínimo tem um custo em tempo, por manter e
 atualizar o grafo de conflitos: em $n = 400$, ela leva de 0{,}4 a 6{,}1~s, contra
 menos de 40~ms da aleatória.
+
+% ---------------------------------------------------------------------------
+\section{Métodos aproximados em famílias adversárias}
+\label{sec:res_adversarial}
+
+Nas seções anteriores, os métodos aproximados ficaram entre 60 e 100\% do ótimo,
+bem acima da garantia de metade. As famílias adversárias
+(Seção~\ref{sec:familias_adversarias}) mostram que essa margem é uma propriedade
+das instâncias aleatórias e estruturadas, e não dos métodos. A
+Tabela~\ref{tab:adversarial-resumo} resume a qualidade de cada aproximado em cada
+família.
+
+\input{results/tex/adversarial-resumo}
+
+Cada método atinge a sua garantia na família construída contra ele, em todos os
+tamanhos. No pente, o método guloso, nos grafos bipartidos e gerais, e o
+crescimento de caminho obtêm metade do ótimo; nos grafos gerais, chegam a 60\% em
+$n = 10$, pois, quando o caminho tem um número ímpar $k$ de vértices, o último deles
+ainda se emparelha com a sua folha, e a razão $\lceil k/2 \rceil / k$ só tende a
+metade com o crescimento de $k$. O Karp-Sipser geral e o Path Growing ponderado obtêm
+exatamente metade nos seus gadgets, e o guloso ordenado obtém 50,5\% no caminho
+pesado. O Karp-Sipser bipartido é a exceção: no pior grafo encontrado, fica em três
+quartos do ótimo.
+
+Uma família que derrota um método não derrota necessariamente os outros. O
+Karp-Sipser encontra o ótimo no pente, porque a regra dos vértices de grau 1 casa
+cada folha com o seu vizinho antes de qualquer escolha arbitrária. O guloso simples
+encontra o ótimo no gadget do Karp-Sipser, em que a ordem das arestas o leva a
+escolher primeiro arestas entre um centro e um vértice externo, e o guloso ordenado
+encontra o ótimo no gadget do Path Growing. As garantias de metade são, portanto,
+justas, e o pior caso de cada método depende de uma estrutura específica, que as
+famílias aleatórias não produzem.
 
 % ---------------------------------------------------------------------------
 \section{Defeitos em implementações públicas}
@@ -434,14 +494,15 @@ mas não o expoente $k$.
 Observa-se ainda que, nos tamanhos avaliados, o expoente medido frequentemente
 fica \textit{abaixo} do previsto pela complexidade de pior caso, que é
 conservadora: o pior caso raramente se materializa nas instâncias típicas. Na
-atribuição, a \texttt{munkres} mede 2{,}36 e o caminho mínimo sucessivo 2{,}71,
-diante de $n^3$ e $n^4$. Na atribuição gargalo (Tabela~\ref{tab:exp-bottleneck}),
+atribuição, a \texttt{munkres} mede 2{,}35 e o caminho mínimo sucessivo 2{,}73,
+diante de $n^3$ e $n^4$, e a gulosa ordenada mede 2{,}21, próximo do $n^2 \log n$
+previsto. Na atribuição gargalo (Tabela~\ref{tab:exp-bottleneck}),
 os quatro algoritmos ficam abaixo ou próximos do previsto, com as duas heurísticas
 perto de 2, coerentes com $O(n^2 \log n)$. No peso máximo em grafos gerais
 (Tabela~\ref{tab:exp-general-weight}), medido no grafo esparso, as duas
 implementações do algoritmo de Edmonds medem cerca de 1{,}4, muito abaixo do
-cúbico, e o Path Growing mede 0{,}88, próximo do linear, já que nesse grafo $E$
-cresce proporcionalmente a $n$.
+cúbico, e o Path Growing e o guloso ordenado medem 0{,}86 e 0{,}88, próximos do
+linear, já que nesse grafo $E$ cresce proporcionalmente a $n$.
 
 \input{results/tex/exp-stable-marriage}
 \input{results/tex/exp-bottleneck}

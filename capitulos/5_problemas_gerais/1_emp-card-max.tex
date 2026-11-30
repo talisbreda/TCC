@@ -266,7 +266,7 @@ Onde $v(G)$ é o tamanho do emparelhamento máximo, e $\mathrm{odd}(G - U)$ é o
 
 \subsection{Algoritmos aproximados}
 
-Alguns dos algoritmos aproximados que resolvem este problema são os mesmos vistos na seção \ref{sec:emp_card_max_bip}, como o método guloso simples e o algoritmo de Karp-Sipser, que também funcionam para grafos gerais e mantêm a garantia de metade da cardinalidade máxima, já que ambos produzem um emparelhamento maximal; a prova dessa garantia, que vale para grafos quaisquer, está no Problema~35-4 de \citeonline{cormen}. A análise de complexidade feita naquela seção não usa a bipartição, e os dois continuam lineares. Além desses, existem outros métodos que podem ser utilizados neste problema.
+Alguns dos algoritmos aproximados que resolvem este problema são os mesmos vistos na seção \ref{sec:emp_card_max_bip}, como o método guloso simples e o algoritmo de Karp-Sipser, que também funcionam para grafos gerais e mantêm a garantia de metade da cardinalidade máxima, já que ambos produzem um emparelhamento maximal; a prova dessa garantia, que vale para grafos quaisquer, está no Problema~35-4 de \citeonline{cormen}. A análise de complexidade feita naquela seção não usa a bipartição, e os dois continuam lineares. A implementação do Karp-Sipser avaliada neste problema mantém os vértices de grau 1 em uma lista atualizada a cada remoção, como na análise daquela seção, e tem de fato custo $O(V + E)$, ao contrário da usada no caso bipartido. Além desses, existem outros métodos que podem ser utilizados neste problema.
 
 % \subsubsection{Busca local com caminhos curtos}
 
@@ -316,15 +316,15 @@ Ao contrário do guloso simples (que escolhe arestas desconexas), o Path Growing
         Variação otimizada do algoritmo de Edmonds que utiliza estruturas de dados avançadas para reduzir drasticamente a complexidade. \\
         \addlinespace 
 
-        Guloso simples & $O(E)$ & Aprox. & Não & 
+        Guloso simples & $O(E)$ & Aprox. & Sim & 
         Itera sobre arestas arbitrariamente, selecionando aquelas que conectam dois vértices livres. \\
         \addlinespace
 
-        Karp-Sipser & $O(E)$ & Aprox. & Não & 
+        Karp-Sipser & $O(E)$ & Aprox. & Sim & 
         Prioriza remoção de vértices de grau 1; usa escolha aleatória quando não há folhas. \\
         \addlinespace
         
-        Crescimento de caminho & $O(E)$ & Aprox. & Não & 
+        Crescimento de caminho & $O(E)$ & Aprox. & Sim & 
         Método linear que constrói caminhos simples via DFS e seleciona arestas alternadas para garantir um emparelhamento maximal. \\
         
         \bottomrule

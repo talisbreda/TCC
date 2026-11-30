@@ -92,12 +92,18 @@ Para cada problema, definiram-se famílias com características distintas, de mo
         \addlinespace
         \multicolumn{3}{@{}l}{\textit{Emparelhamento induzido máximo (Algoritmo~\ref{alg:gen_aleatorio})}} \\
         Esparso, médio e denso & $G(n,p)$ com grau médio esperado 3, 6 e 12 & 10--40; 50--400\textsuperscript{c} \\
+        \addlinespace
+        \multicolumn{3}{@{}l}{\textit{Famílias adversárias dos métodos aproximados (Seção~\ref{sec:familias_adversarias})}} \\
+        Pente & caminho com uma folha em cada vértice; arestas do caminho primeiro & 50--250; 10--100\textsuperscript{d} \\
+        Gadget do Karp-Sipser & cópias disjuntas de um grafo pequeno sem vértice de grau 1 & idem \\
+        Caminho pesado & cópias de um caminho de três arestas com pesos 100, 101 e 100 & 10--100 \\
+        Gadget do Path Growing & cópias de um caminho de quatro arestas com pesos 99, 50, 99 e 1 & 10--100 \\
         \bottomrule
     \end{tabularx}
     \fonte{Elaborado pelo autor.}
 
     \smallskip
-    \parbox{\textwidth}{\scriptsize Nota: (a) 10 a 100 com todos os algoritmos e 50 a 250 com todos exceto os caminhos mínimos sucessivos; (b) 25 a 100 com todos e 100 a 400 apenas com o Gale-Shapley numérico e o de Lattas; (c) 10 a 40 com o algoritmo exato e 50 a 400 apenas com as heurísticas. $n$ é o número de vértices de cada lado (bipartidos e matrizes $n \times n$), o número de homens e de mulheres (casamento estável) ou o número de vértices (grafos gerais).}
+    \parbox{\textwidth}{\scriptsize Nota: (a) 10 a 100 com todos os algoritmos e 50 a 250 com todos exceto os caminhos mínimos sucessivos; (b) 25 a 100 com todos e 100 a 400 apenas com o Gale-Shapley numérico e o de Lattas; (c) 10 a 40 com o algoritmo exato e 50 a 400 apenas com as heurísticas; (d) 50 a 250 nos grafos bipartidos e 10 a 100 nos gerais. $n$ é o número de vértices de cada lado (bipartidos e matrizes $n \times n$), o número de homens e de mulheres (casamento estável) ou o número de vértices (grafos gerais).}
 \end{table}
 
 \subsection{Grafos bipartidos}
@@ -287,6 +293,20 @@ Para os problemas em grafos gerais, inclusive o emparelhamento induzido máximo,
     \item \textbf{complexidade:} todos os $\binom{n}{2}$ pares são testados, independentemente de $p$, o que leva a tempo $\Theta(n^2)$; o sorteio dos pesos acrescenta $O(|E|)$.
 \end{alineas}
 
+\subsection{Famílias adversárias}
+\label{sec:familias_adversarias}
+
+As famílias anteriores não são construídas contra nenhum algoritmo específico. Para verificar se a garantia de metade dos métodos aproximados é de fato atingida, e não apenas respeitada, cada um deles é avaliado também em uma família adversária, formada por cópias disjuntas de um grafo pequeno em que ele obtém metade do ótimo, ou o valor mais próximo disso que foi encontrado. Esses grafos pequenos foram obtidos por busca aleatória em grafos de até nove vértices, comparando cada método com o ótimo. Os tamanhos são os da suíte de origem, todos os aproximados de cada suíte são executados em todas as famílias adversárias dela, e apenas a qualidade é registrada:
+
+\begin{alineas}
+    \item \textbf{pente:} um caminho de $k$ vértices com uma folha ligada a cada um deles, com as arestas do caminho listadas primeiro. O método guloso e o crescimento de caminho escolhem as arestas do caminho, que bloqueiam as folhas, e obtêm cerca de $k/2$ arestas, enquanto o emparelhamento máximo liga cada vértice do caminho à sua folha e tem $k$ arestas. É usado na cardinalidade máxima em grafos bipartidos e gerais;
+    \item \textbf{gadget do Karp-Sipser:} nos grafos gerais, dois vértices centrais adjacentes e três vértices ligados a ambos. Como nenhum vértice tem grau 1, a regra 2 escolhe uma aresta arbitrária; se a escolhida é a dos centros, os outros três ficam isolados, e o método obtém uma aresta contra duas do ótimo. Nos grafos bipartidos, o pior grafo encontrado tem quatro vértices de cada lado e leva o Karp-Sipser a três quartos do ótimo;
+    \item \textbf{caminho pesado:} um caminho de três arestas com pesos 100, 101 e 100. O guloso ordenado escolhe a aresta central, de peso 101, contra 200 do ótimo;
+    \item \textbf{gadget do Path Growing:} um caminho de quatro arestas com pesos 99, 50, 99 e 1, cujo vértice de menor índice é o segundo do caminho. O primeiro caminho construído começa nesse vértice e termina após a primeira aresta de peso 99; o segundo começa pela outra aresta de peso 99. Como a alternância entre $M_1$ e $M_2$ continua de um caminho para o outro, as duas arestas caem em emparelhamentos diferentes, e cada um fica com metade do ótimo.
+\end{alineas}
+
+As cópias ocupam blocos de oito rótulos consecutivos, e os vértices que sobram ficam isolados. A escolha arbitrária da regra 2 do Karp-Sipser depende da ordem em que a implementação percorre os vizinhos de um vértice, que por sua vez depende dos rótulos; o alinhamento em blocos faz com que todas as cópias repitam a escolha da primeira. Sem esse alinhamento, parte das cópias escapa da armadilha e o Karp-Sipser fica acima de metade, o que mostra que o seu pior caso exige que a escolha da regra 2 seja adversa.
+
 % ---------------------------------------------------------------------------
 \section{Protocolo de medição}
 \label{sec:protocolo}
@@ -401,6 +421,7 @@ A Tabela~\ref{tab:proveniencia} registra o tipo e a origem de cada algoritmo, e 
         Caminhos mínimos sucessivos & Exato & \ref{alg:optflow} & reimpl. a partir de repositório \\
         SciPy & Referência & \ref{alg:jv} & SciPy (compilada) \\
         Jonker-Volgenant & Referência & \ref{alg:jv} & lap (compilada) \\
+        Gulosa ordenada & Heurística & \ref{alg:guloso_ordenado} & própria \\
         \addlinespace
         \multicolumn{4}{@{}l}{\textit{Atribuição gargalo}} \\
         Threshold & Exato & \ref{alg:threshold} & reimpl. (original em JavaScript) \\
@@ -417,7 +438,10 @@ A Tabela~\ref{tab:proveniencia} registra o tipo e a origem de cada algoritmo, e 
         Blossom/Edmonds (cardinalidade) & Exato & \ref{alg:maxmatch} & \nolinkurl{adharshkamath/Edmonds-Algorithm} \\
         van Rantwijk (peso máximo) & Exato & \ref{alg:edmonds_weighted} & \texttt{mwmatching.py} de J.\ van Rantwijk \\
         NetworkX (cardinalidade e peso) & Referência & \ref{alg:maxmatch} e \ref{alg:edmonds_weighted} & NetworkX (interpretada) \\
-        Path Growing & Aproximado & \ref{alg:path_growing} & própria \cite{drake} \\
+        Guloso simples (cardinalidade) & Aproximado & \ref{alg:greedy_mcm} & própria \cite{cormen} \\
+        Karp-Sipser (cardinalidade) & Aproximado & \ref{alg:karp_sipser} & própria \cite{karp-sipser} \\
+        Path Growing (cardinalidade e peso) & Aproximado & \ref{alg:path_growing} & própria \cite{drake} \\
+        Guloso ordenado (peso máximo) & Aproximado & \ref{alg:guloso_ordenado} & própria \cite{avis} \\
         \addlinespace
         \multicolumn{4}{@{}l}{\textit{Emparelhamento induzido máximo}} \\
         Exato (conjunto independente) & Exato & \ref{alg:mim_exact} & própria \cite{cameron} \\

@@ -75,3 +75,26 @@ O algoritmo funciona sob a lógica de propostas e rejeições \cite{kleinberg}:
 \end{alineas}
 
 Neste trabalho, o algoritmo de Gale-Shapley foi avaliado em três implementações, cuja origem consta na Tabela~\ref{tab:proveniencia}.
+
+\begin{table}[H]
+    \centering
+    \caption{Algoritmos para problema do emparelhamento estável}
+    \label{tab:emparelhamento_estavel_algos}
+    \renewcommand{\arraystretch}{1.2} % Adds a little vertical padding
+    \footnotesize
+    
+    % Structure: l = left align, c = center, X = auto-wrap paragraph
+    \begin{tabularx}{\textwidth}{@{} >{\raggedright\arraybackslash}p{2.8cm} l l l >{\raggedright\arraybackslash}X @{}}
+        \toprule
+        \textbf{Algoritmo} & \textbf{Complexidade} & \textbf{Tipo} & \textbf{Avaliado} & \textbf{Descrição} \\
+        \midrule
+        
+        Gale-Shapley & $O(n^2)$ & Exato & Sim* & 
+        Os homens propõem às mulheres na ordem de suas listas; cada mulher mantém a melhor proposta recebida e rejeita as demais, até que todos estejam emparelhados. \\
+        
+        \bottomrule
+    \end{tabularx}
+    \fonte{Elaborado pelo autor.}
+    \par\smallskip
+    {\raggedright\footnotesize \textit{Avaliado}: incluído no ambiente de testes; a origem de cada implementação consta na Tabela~\ref{tab:proveniencia}. As complexidades são justificadas no texto de cada algoritmo. * Avaliado em três implementações: a orientada a objetos e a numérica, com complexidade $O(n^2)$, e a de Lattas, que busca a posição de cada pretendente percorrendo a lista de preferências da mulher, com complexidade $O(n^3)$.\par}
+\end{table}
