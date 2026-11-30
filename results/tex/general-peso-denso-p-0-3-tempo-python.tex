@@ -9,9 +9,10 @@
         \toprule
         \textbf{Algoritmo} & \textbf{Tipo} & \textbf{Tempo} & \textbf{Espaço} & \textbf{$n=10$} & \textbf{$n=20$} & \textbf{$n=30$} & \textbf{$n=50$} & \textbf{$n=75$} & \textbf{$n=100$} \\
         \midrule
-        van Rantwijk (mwmatching) & exato & $O(V^{3})$ & $O(V+E)$ & 0.25 & 0.87 & 2.20 & 4.83 & 16.68 & 26.68 \\
-        NetworkX (peso máximo) & referência & $O(V^{3})$ & $O(V+E)$ & 0.59 & 2.38 & 5.83 & 13.56 & 41.85 & 78.35 \\
-        Path Growing & aproximado & $O(E)$ & $O(V+E)$ & 0.03 & 0.08 & 0.15 & 0.36 & 0.78 & 1.35 \\
+        van Rantwijk (mwmatching) & exato & $O(V^{3})$ & $O(V+E)$ & 0.26 & 0.90 & 2.24 & 4.81 & 16.47 & 27.11 \\
+        NetworkX (peso máximo) & referência & $O(V^{3})$ & $O(V+E)$ & 0.59 & 2.34 & 5.76 & 13.30 & 41.23 & 77.00 \\
+        Path Growing & aproximado & $O(E)$ & $O(V+E)$ & 0.03 & 0.08 & 0.16 & 0.36 & 0.79 & 1.35 \\
+        Guloso ordenado & aproximado & $O(E \log E)$ & $O(V+E)$ & 0.00 & 0.02 & 0.03 & 0.09 & 0.18 & 0.38 \\
         \bottomrule
     \end{tabular}%
     }

@@ -1,11 +1,19 @@
 problem,instance,algorithm,kind,language,complexity_time,expoente_empirico,r2,n_pontos
-general-card,Cardinalidade — esparso (grau ~3),Blossom (Edmonds),exato,python,O(V³),1.8432,0.9376,6
-general-card,Cardinalidade — esparso (grau ~3),NetworkX (cardinalidade),baseline,python,O(V³),0.9109,0.9679,6
-general-card,Cardinalidade — denso (p=0.3),Blossom (Edmonds),exato,python,O(V³),3.8168,0.9836,6
-general-card,Cardinalidade — denso (p=0.3),NetworkX (cardinalidade),baseline,python,O(V³),1.5557,0.8785,6
-general-weight,Peso — esparso (grau ~3),van Rantwijk (mwmatching),exato,python,O(V³),1.3959,0.9886,6
-general-weight,Peso — esparso (grau ~3),NetworkX (peso máximo),baseline,python,O(V³),1.3625,0.9904,6
-general-weight,Peso — esparso (grau ~3),Path Growing,aproximado,python,O(E),0.8831,0.9976,6
-general-weight,Peso — denso (p=0.3),van Rantwijk (mwmatching),exato,python,O(V³),2.0513,0.9933,6
-general-weight,Peso — denso (p=0.3),NetworkX (peso máximo),baseline,python,O(V³),2.1126,0.9966,6
-general-weight,Peso — denso (p=0.3),Path Growing,aproximado,python,O(E),1.6293,0.9941,6
+general-card,Cardinalidade — esparso (grau ~3),Blossom (Edmonds),exato,python,O(V³),1.9098,0.9324,6
+general-card,Cardinalidade — esparso (grau ~3),NetworkX (cardinalidade),baseline,python,O(V³),0.9296,0.9617,6
+general-card,Cardinalidade — esparso (grau ~3),Guloso simples,aproximado,python,O(E),0.7622,0.9694,6
+general-card,Cardinalidade — esparso (grau ~3),Karp-Sipser,aproximado,python,O(E),0.9175,0.9931,6
+general-card,Cardinalidade — esparso (grau ~3),Path Growing,aproximado,python,O(E),0.8995,0.9911,6
+general-card,Cardinalidade — denso (p=0.3),Blossom (Edmonds),exato,python,O(V³),3.8212,0.9834,6
+general-card,Cardinalidade — denso (p=0.3),NetworkX (cardinalidade),baseline,python,O(V³),1.5627,0.8814,6
+general-card,Cardinalidade — denso (p=0.3),Guloso simples,aproximado,python,O(E),1.5438,0.9957,6
+general-card,Cardinalidade — denso (p=0.3),Karp-Sipser,aproximado,python,O(E),1.6723,0.9892,6
+general-card,Cardinalidade — denso (p=0.3),Path Growing,aproximado,python,O(E),1.6774,0.9986,6
+general-weight,Peso — esparso (grau ~3),van Rantwijk (mwmatching),exato,python,O(V³),1.3852,0.9892,6
+general-weight,Peso — esparso (grau ~3),NetworkX (peso máximo),baseline,python,O(V³),1.3566,0.9887,6
+general-weight,Peso — esparso (grau ~3),Path Growing,aproximado,python,O(E),0.8577,0.9798,6
+general-weight,Peso — esparso (grau ~3),Guloso ordenado,aproximado,python,O(E log E),0.8813,0.9871,6
+general-weight,Peso — denso (p=0.3),van Rantwijk (mwmatching),exato,python,O(V³),2.0386,0.9932,6
+general-weight,Peso — denso (p=0.3),NetworkX (peso máximo),baseline,python,O(V³),2.1038,0.9963,6
+general-weight,Peso — denso (p=0.3),Path Growing,aproximado,python,O(E),1.6361,0.9957,6
+general-weight,Peso — denso (p=0.3),Guloso ordenado,aproximado,python,O(E log E),1.9224,0.9953,6

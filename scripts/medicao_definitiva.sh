@@ -7,7 +7,10 @@
 # DEPOIS (para restaurar):
 #     sudo cpupower frequency-set -g powersave
 #
-# Uso:  bash scripts/medicao_definitiva.sh
+# Uso:  bash scripts/medicao_definitiva.sh [suíte ...]
+#       sem argumentos roda todas; com argumentos, só as suítes indicadas:
+#       mcm, casamento, gargalo, gerais, mim, atribuicao
+#       ex.: bash scripts/medicao_definitiva.sh gerais atribuicao
 set -u
 
 RAIZ="$(cd "$(dirname "$0")/.." && pwd)"
@@ -52,8 +55,12 @@ if [ "$avisos" -gt 0 ]; then
 fi
 
 # --- Execução: cada benchmark no core fixo, com hash seed fixo ---
+SUITES="$*"
 run() {
-    local nome="$1"; local script="$2"
+    local chave="$1"; local nome="$2"; local script="$3"
+    if [ -n "$SUITES" ] && [[ " $SUITES " != *" $chave "* ]]; then
+        return
+    fi
     echo
     echo ">>> $nome  ($(date +%H:%M:%S))"
     local t0=$(date +%s)
@@ -63,12 +70,12 @@ run() {
     echo ">>> $nome terminou em ${dt}s (exit=$rc)"
 }
 
-run "MCM bipartido"        src/mcm/mcm_benchmark.py
-run "Casamento estável"    src/stable-marriage/stable_marriage_benchmark.py
-run "Atribuição gargalo"   src/bottleneck/bottleneck_benchmark.py
-run "Grafos gerais"        src/general/general_benchmark.py
-run "MIM"                  src/mim/mim_benchmark.py
-run "Atribuição linear"    src/assignment/assignment_benchmark.py   # o mais lento (benchaplin)
+run mcm "MCM bipartido"        src/mcm/mcm_benchmark.py
+run casamento "Casamento estável"    src/stable-marriage/stable_marriage_benchmark.py
+run gargalo "Atribuição gargalo"   src/bottleneck/bottleneck_benchmark.py
+run gerais "Grafos gerais"        src/general/general_benchmark.py
+run mim "MIM"                  src/mim/mim_benchmark.py
+run atribuicao "Atribuição linear"    src/assignment/assignment_benchmark.py   # o mais lento (benchaplin)
 
 echo
 echo "======================================================================"

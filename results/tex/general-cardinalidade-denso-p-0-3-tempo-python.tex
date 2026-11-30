@@ -9,8 +9,11 @@
         \toprule
         \textbf{Algoritmo} & \textbf{Tipo} & \textbf{Tempo} & \textbf{Espaço} & \textbf{$n=10$} & \textbf{$n=20$} & \textbf{$n=30$} & \textbf{$n=50$} & \textbf{$n=75$} & \textbf{$n=100$} \\
         \midrule
-        Blossom (Edmonds) & exato & $O(V^{3})$ & $O(V^{2})$ & 1.60 & 13.79 & 35.81 & 342.60 & 2862.65 & 9526.65 \\
-        NetworkX (cardinalidade) & referência & $O(V^{3})$ & $O(V+E)$ & 0.38 & 0.47 & 1.07 & 1.94 & 12.25 & 7.46 \\
+        Blossom (Edmonds) & exato & $O(V^{3})$ & $O(V^{2})$ & 1.59 & 13.73 & 35.59 & 342.42 & 2845.66 & 9647.54 \\
+        NetworkX (cardinalidade) & referência & $O(V^{3})$ & $O(V+E)$ & 0.37 & 0.47 & 1.11 & 1.95 & 12.40 & 7.46 \\
+        Guloso simples & aproximado & $O(E)$ & $O(V)$ & 0.00 & 0.00 & 0.01 & 0.02 & 0.03 & 0.06 \\
+        Karp-Sipser & aproximado & $O(E)$ & $O(V+E)$ & 0.01 & 0.03 & 0.05 & 0.11 & 0.29 & 0.50 \\
+        Path Growing & aproximado & $O(E)$ & $O(V+E)$ & 0.03 & 0.09 & 0.17 & 0.39 & 0.82 & 1.43 \\
         \bottomrule
     \end{tabular}%
     }

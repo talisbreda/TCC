@@ -6,11 +6,14 @@ Duas suítes, cobrindo os dois problemas dos capítulos de grafos gerais:
   CARDINALIDADE MÁXIMA (cap. 5.1):
     - Blossom/Edmonds (adharshkamath) — exato, implementado
     - NetworkX (maxcardinality) — baseline
+    - Guloso simples, Karp-Sipser O(V+E) (D11) e crescimento de caminho —
+      aproximados de 1/2 (AC-25)
 
   PESO MÁXIMO (cap. 5.2):
     - van Rantwijk (mwmatching) — exato, implementado
     - NetworkX (max_weight_matching) — baseline (MESMA LINHAGEM de van Rantwijk, D9)
     - Path Growing (Drake-Hougardy) — heurística 1/2-aproximada
+    - Guloso ordenado — 1/2-aproximado (AC-26)
 
 Todos em Python puro (nenhum núcleo compilado aqui), então a comparação de tempo
 é justa. A ressalva de linhagem NetworkX↔van Rantwijk vai declarada no capítulo
@@ -40,6 +43,14 @@ _vanrantwijk = carregar_funcao("src/general/weighted/general_weighted_vanrantwij
                                "max_weight_matching_vanrantwijk")
 _path_growing = carregar_funcao("src/general/heuristics/general_path_growing.py",
                                 "max_weight_matching_path_growing")
+_greedy = carregar_funcao("src/general/heuristics/general_mcm_greedy.py",
+                          "max_cardinality_matching_greedy_general")
+_ks = carregar_funcao("src/general/heuristics/general_mcm_karp_sipser.py",
+                      "max_cardinality_matching_karp_sipser_general")
+_pg_card = carregar_funcao("src/general/heuristics/general_mcm_path_growing.py",
+                           "max_cardinality_matching_path_growing")
+_greedy_w = carregar_funcao("src/general/heuristics/general_weighted_greedy.py",
+                            "max_weight_matching_greedy_sorted")
 _nx = carregar_funcao("src/general/networkx/general_networkx_matching.py",
                       "max_cardinality_matching_networkx")
 _nxw = carregar_funcao("src/general/networkx/general_networkx_matching.py",
@@ -85,6 +96,14 @@ SPECS_CARD = [
     AlgorithmSpec("nx_card", "NetworkX (cardinalidade)", "O(V³)", "O(V+E)",
                   BASELINE, PYTHON, lambda inst: _nx(inst[0], inst[1]),
                   source_url="https://networkx.org/"),
+    # Aproximados (AC-25): garantia de 1/2, pois os três produzem emparelhamento
+    # com pelo menos metade da cardinalidade máxima.
+    AlgorithmSpec("greedy", "Guloso simples", "O(E)", "O(V)",
+                  APROXIMADO, PYTHON, lambda inst: _greedy(inst[0], inst[1])),
+    AlgorithmSpec("ks", "Karp-Sipser", "O(E)", "O(V+E)",
+                  APROXIMADO, PYTHON, lambda inst: _ks(inst[0], inst[1])),
+    AlgorithmSpec("path_growing_card", "Path Growing", "O(E)", "O(V+E)",
+                  APROXIMADO, PYTHON, lambda inst: _pg_card(inst[0], inst[1])),
 ]
 SPECS_WEIGHT = [
     AlgorithmSpec("vanrantwijk", "van Rantwijk (mwmatching)", "O(V³)", "O(V+E)",
@@ -96,6 +115,8 @@ SPECS_WEIGHT = [
                   notes="mesma linhagem de van Rantwijk (D9)"),
     AlgorithmSpec("path_growing", "Path Growing", "O(E)", "O(V+E)",
                   APROXIMADO, PYTHON, lambda inst: _path_growing(inst[0], inst[1])),
+    AlgorithmSpec("greedy_sorted", "Guloso ordenado", "O(E log E)", "O(V+E)",
+                  APROXIMADO, PYTHON, lambda inst: _greedy_w(inst[0], inst[1])),
 ]
 
 INST_CARD = [

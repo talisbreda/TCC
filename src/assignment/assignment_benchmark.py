@@ -3,7 +3,7 @@ Benchmark — Problema de Atribuicao Linear. Migrado para o harness compartilhad
 
 Duas secoes, como na versao anterior, por viabilidade de execucao:
   - Secao 1: todos os algoritmos, tamanhos pequenos (o SSP e O(n^4) no pior caso).
-  - Secao 2: so os hungaros + SciPy, tamanhos grandes.
+  - Secao 2: so os hungaros + SciPy, JV e a gulosa ordenada, tamanhos grandes.
 A selecao dos algoritmos da Secao 2 e por CHAVE (D2), nao por fatia posicional
 como antes -- inserir um algoritmo nao altera mais a Secao 2 em silencio.
 
@@ -28,7 +28,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from common.algorithms import AlgorithmSpec, EXATO, BASELINE, PYTHON, C  # noqa: E402
+from common.algorithms import AlgorithmSpec, EXATO, HEURISTICA, BASELINE, PYTHON, C  # noqa: E402
 from common.harness import executar_suite  # noqa: E402
 from common import report, growth  # noqa: E402
 from common.loader import carregar_funcao  # noqa: E402
@@ -57,6 +57,8 @@ _scipy = carregar_funcao("src/assignment/scipy/assignment_scipy_linear_sum.py",
                          "assignment_scipy_linear_sum")
 _jv = carregar_funcao("src/assignment/jonker-volgenant/assignment_jv_lap.py",
                       "assignment_jv_lap")
+_greedy = carregar_funcao("src/assignment/heuristics/assignment_greedy_sorted.py",
+                          "assignment_greedy_sorted")
 
 
 # =============================================================================
@@ -117,6 +119,9 @@ SPECS = [
     AlgorithmSpec("jv", "Jonker-Volgenant (lap)", "O(n^3)", "O(n²)",
                   BASELINE, C, lambda m: _jv(m),
                   source_url="https://github.com/gatagat/lap"),
+    # Heuristica sem garantia de aproximacao neste problema (AC-27).
+    AlgorithmSpec("greedy", "Gulosa ordenada", "O(n² log n)", "O(n²)",
+                  HEURISTICA, PYTHON, lambda m: _greedy(m)),
 ]
 
 COSTS = [
@@ -125,7 +130,7 @@ COSTS = [
     ("Matriz 3 — Estruturada     | custo = |i-j|+1", build_cost_3),
 ]
 
-_CHAVES_SECAO_2 = ("munkres", "benchaplin", "hunalg", "mayorx", "scipy", "jv")  # sem SSP
+_CHAVES_SECAO_2 = ("munkres", "benchaplin", "hunalg", "mayorx", "scipy", "jv", "greedy")  # sem SSP
 
 
 def run_benchmark():

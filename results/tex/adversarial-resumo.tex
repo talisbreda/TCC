@@ -1,0 +1,33 @@
+\begin{table}[H]
+    \centering
+    \caption{Qualidade dos aproximados nas famílias adversárias (solução / ótimo, em \%, menor e maior valor entre os tamanhos)}
+    \label{tab:adversarial-resumo}
+    \renewcommand{\arraystretch}{1.2}
+    \footnotesize
+    \begin{tabular}{@{} l l l r @{}}
+        \toprule
+        \textbf{Problema} & \textbf{Família} & \textbf{Algoritmo} & \textbf{Razão} \\
+        \midrule
+        Cardinalidade (bipartido) & Pente & Gulosa & 50 \\
+         &  & Karp-Sipser & 100 \\
+        \addlinespace
+         & Gadget do Karp-Sipser & Gulosa & 75 \\
+         &  & Karp-Sipser & 75 \\
+        \midrule
+        Cardinalidade (geral) & Pente & Guloso simples & 50--60 \\
+         &  & Karp-Sipser & 100 \\
+         &  & Path Growing & 50--60 \\
+        \addlinespace
+         & Gadget do Karp-Sipser & Guloso simples & 100 \\
+         &  & Karp-Sipser & 50 \\
+         &  & Path Growing & 50 \\
+        \midrule
+        Peso máximo (geral) & Caminho pesado & Path Growing & 75--100 \\
+         &  & Guloso ordenado & 50 \\
+        \addlinespace
+         & Gadget do Path Growing & Path Growing & 50 \\
+         &  & Guloso ordenado & 100 \\
+        \bottomrule
+    \end{tabular}
+    \fonte{Elaborado pelo autor.}
+\end{table}
