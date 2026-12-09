@@ -73,8 +73,9 @@ Além da equivalência de cardinalidade, o Teorema de Gallai também fornece a d
 Por ser em um ambiente mais restrito, o problema de emparelhamento de cardinalidade máxima tem diversas soluções em tempo polinomial. A seguir listadas algumas delas:
 
 \subsubsection{Algoritmo do caminho aumentante}
+\label{p:kuhn}
 
-O algoritmo de caminho aumentante se baseia no lema de Berge (Seção~\ref{sec:caminhos_alternantes}), segundo o qual um emparelhamento $M$ é máximo se, e somente se, não existe caminho $M$-aumentante em $G$. Este algoritmo é uma implementação direta deste lema, onde se busca repetidamente por caminhos aumentantes e se aumenta o emparelhamento até que nenhum caminho aumentante possa ser encontrado \cite{lawler}.
+O algoritmo de caminho aumentante se baseia no lema de Berge (Seção~\ref{sec:caminhos_alternantes}), segundo o qual um emparelhamento $M$ é máximo se, e somente se, não existe caminho $M$-aumentante em $G$. Este algoritmo é uma implementação direta deste lema, onde se busca repetidamente por caminhos aumentantes e se aumenta o emparelhamento até que nenhum caminho aumentante possa ser encontrado \cite{lawler}. Na versão descrita a seguir, em que cada busca é uma busca em profundidade a partir de um vértice livre de $U$, ele é conhecido na programação competitiva como \textbf{algoritmo de Kuhn} \cite{cpalgo_kuhn}.
 
 O algoritmo começa com um emparelhamento vazio $M=\emptyset$, escolhe um vértice livre $u \in U$ e tenta encontrar um caminho aumentante $P$ que começa em $u$ e termina em um vértice livre de $V$, respeitando a regra da alternância entre arestas em $M$ e arestas fora de $M$. Se um caminho aumentante é encontrado, o emparelhamento $M$ é atualizado pela inversão das arestas ao longo do caminho $P$. O processo se repete até que não seja possível encontrar mais caminhos aumentantes. O emparelhamento resultante será o emparelhamento de cardinalidade máxima \cite{halim}.
 
@@ -219,6 +220,7 @@ O pseudocódigo divide-se em três procedimentos, explicados a seguir com refer�
 \end{alineas}
 
 \subsubsection{Algoritmo de Dinic}
+\label{p:dinic}
 
 Outra opção para resolver o problema de fluxo máximo é o algoritmo de Dinic, cuja complexidade de pior caso é teoricamente melhor que a do Edmonds-Karp. O algoritmo de Dinic utiliza uma busca em largura (BFS) para construir a rede em níveis da rede residual e, nela, encontra por buscas em profundidade (DFS) um fluxo bloqueante formado por caminhos aumentantes. Seu tempo de execução é $O(V^2 E)$ em redes gerais \cite{halim} e cai para $O(E \sqrt{V})$ em redes de capacidade unitária, como a obtida na redução do emparelhamento bipartido \cite{ahuja}.
 
@@ -227,8 +229,9 @@ O algoritmo trabalha em fases. Em cada uma, uma BFS em $O(E)$ calcula a distânc
 Este trabalho não tem uma implementação do algoritmo de Dinic. Ao invés disso, será apresentado o algoritmo de Hopcroft-Karp, que é uma variação especializada do algoritmo de Dinic para o problema de emparelhamento em grafos bipartidos, oferecendo uma solução mais eficiente para este caso específico.
 
 \subsubsection{Algoritmo de Hopcroft-Karp}
+\label{p:hopcroft_karp}
 
-O algoritmo de Hopcroft-Karp é um algoritmo eficiente para encontrar o emparelhamento máximo em grafos bipartidos. Ele melhora o desempenho do algoritmo de caminhos aumentantes ao encontrar múltiplos caminhos aumentantes em cada iteração, em vez de apenas um. O tempo de execução do algoritmo de Hopcroft-Karp é $O(E \sqrt{V})$, o que o torna significativamente mais rápido do que o algoritmo de caminhos aumentantes simples, especialmente em grafos grandes \cite{halim}.
+O algoritmo de Hopcroft-Karp é um algoritmo eficiente para encontrar o emparelhamento máximo em grafos bipartidos. Ele melhora o desempenho do algoritmo de caminhos aumentantes ao encontrar múltiplos caminhos aumentantes em cada iteração, em vez de apenas um. O tempo de execução do algoritmo de Hopcroft-Karp é $O(E \sqrt{V})$, o que o torna significativamente mais rápido do que o algoritmo de caminhos aumentantes simples, especialmente em grafos grandes, com milhares ou milhões de vértices e arestas \cite{halim}. O algoritmo foi publicado por \citeonline{hopcroft_karp} e, de forma independente, por \citeonline{karzanov}, motivo pelo qual também é chamado de algoritmo de Hopcroft-Karp-Karzanov.
 
 O algoritmo consiste em duas fases principais: a fase de construção de níveis e a fase de busca de caminhos aumentantes. Na fase de construção de níveis, uma busca em largura (BFS) é realizada a partir dos vértices livres de $U$ para construir uma camada de níveis que ajuda a identificar os caminhos aumentantes mais curtos. Na fase de busca de caminhos aumentantes, uma busca em profundidade (DFS) é realizada para encontrar todos os caminhos aumentantes possíveis dentro da camada de níveis construída na fase anterior. Esses caminhos são então usados para aumentar o emparelhamento \cite{halim}.
 
@@ -371,7 +374,7 @@ O Algoritmo~\ref{alg:greedy_mcm} funciona da seguinte forma:
 
 \subsubsection{Algoritmo de Karp-Sipser}
 
-Algoritmo descrito por \citeonline{karp-sipser} para grafos esparsos que toma decisões com base na topologia do grafo ao invés de decisões aleatórias, tornando essas decisões mais seguras.
+Algoritmo descrito por \citeonline{karp-sipser} para grafos esparsos que toma decisões com base na topologia do grafo ao invés de decisões aleatórias, tornando essas decisões mais seguras. Assim como o método guloso simples, é uma $\frac{1}{2}$-aproximação: o emparelhamento que retorna tem pelo menos metade da cardinalidade máxima.
 
 O algoritmo funciona reduzindo dinamicamente o grafo $G=(V,E)$ através da aplicação repetida de duas regras, nesta ordem de prioridade:
 
@@ -415,7 +418,7 @@ As etapas do Algoritmo~\ref{alg:karp_sipser} são as seguintes:
     \item \textbf{linhas~\ref{ks:deg1}--\ref{ks:nb}:} regra 1. Se há um vértice $v$ de grau 1, a aresta escolhida é a que o liga ao seu único vizinho $u$. Essa escolha nunca piora a solução: dado um emparelhamento máximo qualquer, se ele não contém $\{u, v\}$, então $v$ está livre nele, e trocar a aresta que cobre $u$ (se houver) por $\{u, v\}$ produz outro emparelhamento máximo que a contém;
     \item \textbf{linha~\ref{ks:rand}:} regra 2. Se não há vértices de grau 1, escolhe-se uma aresta arbitrária. É o único passo em que a otimalidade pode ser perdida;
     \item \textbf{linhas~\ref{ks:add}--\ref{ks:rm}:} a aresta escolhida entra no emparelhamento, e seus dois extremos são removidos do grafo com todas as arestas incidentes. A remoção reduz o grau dos vizinhos de $u$ e $v$, o que pode criar novos vértices de grau 1 e reativar a regra 1 na próxima iteração;
-    \item \textbf{linha~\ref{ks:ret}:} o laço só termina quando não restam arestas no grafo (linha~\ref{ks:while}). Como só são removidas arestas incidentes a vértices emparelhados, nenhuma aresta de $G$ tem os dois extremos livres ao final. O emparelhamento retornado é, portanto, maximal e, pelo mesmo argumento do método guloso simples \cite[Problema~35-4]{cormen}, tem pelo menos metade da cardinalidade máxima;
+    \item \textbf{linha~\ref{ks:ret}:} o laço só termina quando não restam arestas no grafo (linha~\ref{ks:while}). Como só são removidas arestas incidentes a vértices emparelhados, nenhuma aresta de $G$ tem os dois extremos livres ao final. O emparelhamento retornado é, portanto, maximal e, pelo mesmo argumento do método guloso simples \cite[Problema~35-4]{cormen}, tem pelo menos metade da cardinalidade máxima: como $M$ é maximal, toda aresta de um emparelhamento máximo $M^*$ tem ao menos um extremo coberto por $M$, e cada aresta de $M$ tem dois extremos, cada um incidente a no máximo uma aresta de $M^*$. Logo, $|M^*| \le 2|M|$;
     \item \textbf{complexidade:} cada iteração emparelha dois vértices, então há no máximo $V/2$ iterações, e cada aresta é removida uma única vez. Com uma estrutura que mantém os vértices de grau 1 em uma lista atualizada a cada remoção, encontrar o vértice da linha~\ref{ks:deg1} custa $O(1)$, e o total é $O(V + E)$. Na implementação avaliada, a linha~\ref{ks:deg1} varre todos os vértices a cada iteração, com custo $O(V + E)$ por iteração, o que resulta em $O(V(V + E))$, ou seja, $O(V \cdot E)$ em grafos sem vértices isolados.
 \end{alineas}
 

@@ -1,0 +1,313 @@
+\documentclass[12pt]{article}
+
+\usepackage{sbc-template}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[english,brazil]{babel}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{multirow}
+\usepackage{url}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+
+\sloppy
+
+\title{Estudo da família de problemas de emparelhamento em grafos}
+
+\author{Tális Breda\inst{1}, Rafael de Santiago\inst{1}}
+
+\newcommand{\inst}[1]{\textsuperscript{#1}}
+
+\address{\inst{1}Departamento de Informática e Estatística (INE)\\
+Universidade Federal de Santa Catarina (UFSC)\\
+Caixa Postal 476 -- 88.040-900 -- Florianópolis -- SC -- Brasil}
+
+\email{talis.breda@grad.ufsc.br, r.santiago@ufsc.br}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+\foreignlanguage{english}{A matching in a graph is a set of edges in which no two edges share a vertex. This paper surveys seven matching problems in bipartite and general graphs, with exact, approximation and heuristic methods for each, and compares them in a unified testing environment that runs every algorithm on the same inputs, under the same measurement protocol. The results show that different implementations of the same algorithm can differ by more than seventy times in running time, that the structure of the input can change the ranking between algorithms, that approximation methods stay close to the optimum on random instances but reach their worst-case guarantee on adversarial families, and that the measured growth is, in general, consistent with the theoretical complexity.}
+\end{abstract}
+
+\begin{resumo}
+Um emparelhamento em um grafo é um conjunto de arestas em que nenhum par compartilha um vértice. Este artigo levanta sete problemas de emparelhamento em grafos bipartidos e gerais, com métodos exatos, aproximados e heurísticos para cada um, e os compara em um ambiente de testes unificado, que executa todos os algoritmos sobre as mesmas entradas e com o mesmo protocolo de medição. Os resultados mostram que implementações do mesmo algoritmo podem diferir em mais de setenta vezes no tempo, que a estrutura da entrada pode mudar a ordem entre os algoritmos, que os métodos aproximados ficam próximos do ótimo em instâncias aleatórias, mas atingem a garantia de pior caso em famílias adversárias, e que o crescimento medido é, em geral, coerente com a complexidade teórica.
+\end{resumo}
+
+% ==========================================================================
+\section{Introdução}
+
+Um \textbf{emparelhamento} (\textit{matching}) em um grafo não direcionado $G = (V, E)$ é um subconjunto de arestas $M \subseteq E$ em que nenhum par de arestas compartilha um vértice \citep{lovasz-cap1}. Problemas de emparelhamento aparecem sempre que é preciso formar pares respeitando custos, preferências ou conflitos: na comparação de estruturas de proteínas \citep{Taylor2002}, na alocação de residentes médicos a hospitais \citep{kleinberg}, na atribuição de pessoas a tarefas \citep{burkard}, na escolha de canais de comunicação sem interferência \citep{golumbic-lewenstein} e em algoritmos multinível sobre grafos \citep{matching_gpus_sc24}.
+
+As formulações clássicas, como o emparelhamento de cardinalidade máxima e o de peso máximo, são resolvidas em tempo polinomial \citep{edmonds, schrijver}, mas variações com restrições adicionais, como o emparelhamento induzido máximo, são NP-difíceis \citep{stockmeyer, cameron}. Para cada problema há métodos exatos, aproximados e heurísticos, e, para muitos métodos, várias implementações públicas. A literatura descreve esses métodos separadamente, com análises de pior caso, e raramente os compara sob as mesmas condições.
+
+Este artigo resume o Trabalho de Conclusão de Curso de mesmo título. O objetivo é levantar e organizar os principais problemas de emparelhamento em grafos e os seus métodos de solução, implementá-los e compará-los experimentalmente quanto ao tempo de execução, ao crescimento frente à complexidade teórica e à qualidade das soluções. As contribuições são: (i) a organização de sete problemas e dos seus algoritmos em uma classificação única; (ii) um ambiente de testes unificado, com geradores determinísticos de instâncias e um protocolo de medição comum, publicado junto com os resultados brutos\footnote{\url{https://github.com/talisbreda/TCC}}; (iii) a análise comparativa dos resultados; e (iv) um mapa de pré-requisitos entre os conteúdos, com um roteiro de estudo.
+
+O restante do artigo está organizado da seguinte forma. A Seção~\ref{sec:fund} apresenta os conceitos básicos. A Seção~\ref{sec:problemas} define os problemas e os algoritmos avaliados. A Seção~\ref{sec:metodologia} descreve o ambiente de testes. A Seção~\ref{sec:resultados} discute os resultados. A Seção~\ref{sec:mapa} apresenta o mapa e o roteiro de estudo, e a Seção~\ref{sec:conclusao} conclui o artigo.
+
+% ==========================================================================
+\section{Fundamentação}
+\label{sec:fund}
+
+Este trabalho trata de grafos simples e não direcionados, em três classes: grafos gerais, grafos bipartidos e grafos ponderados. Um grafo é \textbf{bipartido} quando os seus vértices se dividem em dois conjuntos disjuntos $U$ e $V$, com arestas apenas entre eles; escreve-se $G = (U, V; E)$ \citep{burkard}. Em um grafo \textbf{ponderado}, cada aresta $e$ tem um peso ou custo $w(e)$, e o peso de um emparelhamento é $w(M) = \sum_{e \in M} w(e)$.
+
+Um vértice é \textbf{coberto} por $M$ se incide em uma aresta de $M$; caso contrário, é \textbf{livre}. Um emparelhamento é \textbf{perfeito} quando cobre todos os vértices, e \textbf{maximal} quando nenhuma aresta pode ser acrescentada a ele. Um caminho é \textbf{$M$-alternante} quando as suas arestas pertencem alternadamente a $E \setminus M$ e a $M$, e \textbf{$M$-aumentante} quando, além disso, começa e termina em vértices livres. Trocar o papel das arestas de um caminho aumentante $P$, isto é, tomar a diferença simétrica $M \ominus P$, produz um emparelhamento com uma aresta a mais. O \textbf{lema de Berge} afirma que $M$ é máximo se, e somente se, não existe caminho $M$-aumentante \citep{schrijver}, e é a base da maioria dos algoritmos exatos.
+
+Os métodos são classificados em três tipos \citep{vazirani2001}: \textbf{exatos}, que sempre encontram o ótimo; \textbf{aproximados}, que encontram, em tempo polinomial, uma solução com garantia provada de proximidade do ótimo (uma $\alpha$-aproximação garante pelo menos $\alpha$ vezes o ótimo, na maximização); e \textbf{heurísticos}, que encontram soluções viáveis, em geral boas na prática, mas sem garantia. A distinção depende do problema, e não apenas do método: o guloso ordenado tem garantia de $\frac{1}{2}$ no emparelhamento de peso máximo \citep{avis}, mas não tem garantia na atribuição de custo mínimo.
+
+% ==========================================================================
+\section{Problemas e algoritmos}
+\label{sec:problemas}
+
+Os sete problemas estudados são definidos a seguir. Nos quatro primeiros, o grafo é bipartido; nos três últimos, é um grafo geral $G = (V, E)$.
+
+\begin{enumerate}
+    \item \textbf{Cardinalidade máxima em grafos bipartidos:} dado $G = (U, V; E)$, encontrar um emparelhamento $M$ que maximize $|M|$.
+    \item \textbf{Atribuição linear:} dados um grafo bipartido completo com $|U| = |V| = n$ e custos $c : E \to \mathbb{R}$, encontrar um emparelhamento perfeito que minimize $\sum_{e \in M} c(e)$ \citep{burkard}.
+    \item \textbf{Atribuição gargalo:} com a mesma entrada, encontrar um emparelhamento perfeito que minimize $\max_{e \in M} c(e)$ \citep{burkard}.
+    \item \textbf{Casamento estável:} dadas, para cada vértice, uma ordem estrita de preferência sobre a outra parte, encontrar um emparelhamento perfeito sem par bloqueante, isto é, sem um par $\{u, v\} \notin M$ em que cada um prefere o outro ao seu parceiro atual \citep{kleinberg}.
+    \item \textbf{Cardinalidade máxima em grafos gerais:} encontrar um emparelhamento que maximize $|M|$, agora na presença de ciclos ímpares.
+    \item \textbf{Peso máximo em grafos gerais:} dada $w : E \to \mathbb{R}$, encontrar um emparelhamento que maximize $w(M)$.
+    \item \textbf{Emparelhamento induzido máximo:} encontrar o maior emparelhamento $M$ em que nenhuma aresta de $E \setminus M$ liga dois vértices cobertos por $M$; o problema é NP-difícil mesmo em grafos bipartidos \citep{stockmeyer, cameron}.
+\end{enumerate}
+
+A Tabela~\ref{tab:algoritmos} relaciona os algoritmos avaliados em cada problema. Nos grafos bipartidos, os métodos exatos de cardinalidade buscam caminhos aumentantes diretamente, como o algoritmo de Kuhn \citep{cpalgo_kuhn}, ou por meio da redução a fluxo máximo, como o Edmonds-Karp; o Hopcroft-Karp encontra vários caminhos aumentantes mínimos e disjuntos por fase \citep{hopcroft_karp, karzanov}. Na atribuição, o método Húngaro e o Jonker-Volgenant mantêm potenciais duais viáveis e aumentam o emparelhamento por caminhos mínimos \citep{burkard, jonker}. Nos grafos gerais, os ciclos ímpares exigem a contração de \textbf{flores} (\textit{blossoms}), introduzida por \citet{edmonds}; no caso ponderado, o algoritmo de Edmonds trabalha com o dual de uma formulação linear que inclui as desigualdades de flor \citep{schrijver}. O emparelhamento induzido máximo equivale a um conjunto independente máximo no quadrado do grafo de linha, $L(G)^2$ \citep{cameron}, o que permite aproveitar algoritmos de conjunto independente.
+
+\begin{table}[htbp]
+\centering
+\caption{Algoritmos avaliados por problema, com complexidade de tempo e tipo}
+\label{tab:algoritmos}
+\footnotesize
+\begin{tabularx}{\textwidth}{@{} l >{\raggedright\arraybackslash}X l l @{}}
+\toprule
+\textbf{Problema} & \textbf{Algoritmo} & \textbf{Tempo} & \textbf{Tipo} \\
+\midrule
+Cardinalidade (bipartido) & Caminhos aumentantes (Kuhn) & $O(VE)$ & exato \\
+ & Edmonds-Karp (redução a fluxo) & $O(VE^2)$ & exato \\
+ & Hopcroft-Karp & $O(E\sqrt{V})$ & exato \\
+ & Guloso simples; Karp-Sipser & $O(E)$; $O(VE)$\textsuperscript{*} & $\frac{1}{2}$-aprox. \\
+\addlinespace
+Atribuição linear & Húngaro (quatro implementações) & $O(n^3)$ & exato \\
+ & Caminhos mínimos sucessivos & $O(n^4)$\textsuperscript{*} & exato \\
+ & Gulosa ordenada & $O(n^2 \log n)$ & heurística \\
+\addlinespace
+Atribuição gargalo & \textit{Threshold}; caminhos aumentantes & $O(n^3 \log n)$\textsuperscript{*}; $O(n^3)$ & exato \\
+ & Gulosa simples; gulosa por arrependimento & $O(n^2 \log n)$ & heurística \\
+\addlinespace
+Casamento estável & Gale-Shapley (três implementações) & $O(n^2)$ a $O(n^3)$\textsuperscript{*} & exato \\
+\addlinespace
+Cardinalidade (geral) & Edmonds (flores) & $O(V^3)$ & exato \\
+ & Guloso simples; Karp-Sipser; Path Growing & $O(E)$ & $\frac{1}{2}$-aprox. \\
+\addlinespace
+Peso máximo (geral) & Edmonds ponderado (van Rantwijk) & $O(V^3)$ & exato \\
+ & Path Growing; guloso ordenado & $O(E)$; $O(E \log E)$ & $\frac{1}{2}$-aprox. \\
+\addlinespace
+Induzido máximo & Conjunto independente em $L(G)^2$ & exponencial & exato \\
+ & Gulosa aleatória; gulosa de grau mínimo & polinomial & heurística \\
+\bottomrule
+\end{tabularx}
+
+\smallskip
+\parbox{\textwidth}{\scriptsize Fonte: elaborado pelos autores. \textsuperscript{*} complexidade da implementação avaliada, maior que a do algoritmo com estruturas de dados mais adequadas. Como referência de correção e de desempenho foram usadas as bibliotecas NetworkX, igraph, SciPy e lap.}
+\end{table}
+
+% ==========================================================================
+\section{Metodologia}
+\label{sec:metodologia}
+
+O ambiente de testes foi construído em Python e separado em três camadas: o código de terceiros, mantido exatamente como publicado; os adaptadores, que traduzem cada algoritmo para uma interface padrão por problema; e o módulo de medição, que executa e cronometra todos os algoritmos com o mesmo protocolo. Dos algoritmos avaliados, dez são implementações de terceiros usadas sem alteração, quatro são reimplementações fiéis de códigos públicos (quando o original estava em outra linguagem ou tinha efeitos colaterais), treze são implementações próprias, escritas a partir da literatura, e cinco são rotinas de bibliotecas maduras, usadas como referência. Toda implementação própria ou reimplementada foi confrontada com força bruta, em instâncias pequenas, e com as bibliotecas de referência.
+
+\textbf{Instâncias.} Para cada problema foram definidas duas ou três famílias de instâncias com estruturas distintas, como grafos esparsos e densos, matrizes de custo uniformes, estruturadas ou com poucos valores distintos, e perfis de preferência aleatórios, correlacionados ou cíclicos. Sempre que possível, o valor ótimo da família é conhecido por construção, o que permite conferir as soluções sem depender de outro algoritmo. Os geradores são determinísticos: cada um cria o seu próprio gerador pseudoaleatório com semente fixa, de modo que todos os algoritmos resolvem exatamente a mesma entrada. Para os métodos aproximados, foram construídas também \textbf{famílias adversárias}, em que o valor de cada método é levado à sua garantia de pior caso, como o \textit{pente} (um caminho com uma folha ligada a cada vértice, com as arestas do caminho listadas primeiro) e pequenos \textit{gadgets} que induzem a escolha errada de cada método.
+
+\textbf{Protocolo.} A unidade de medição é a célula, a combinação de um algoritmo, uma instância e um tamanho $n$. Cada célula é executada uma vez para aquecimento, cujo resultado é usado na verificação de qualidade, e cinco vezes com cronometragem, com o coletor de lixo desligado, reportando-se a mediana. Um limite de 120 segundos por célula impede que uma implementação com erro inviabilize a suíte. As medições foram feitas em um processador Intel Core 7 150U, com 33 GB de memória, Ubuntu 24.04 e Python 3.12.
+
+\textbf{Critérios.} O tempo absoluto de implementações interpretadas e compiladas não é diretamente comparável, pois parte da diferença vem da linguagem. Por isso, além do tempo, estima-se o \textbf{expoente empírico de crescimento}: supondo $t(n) \approx C \cdot n^k$, o expoente $k$ é a inclinação da reta ajustada por mínimos quadrados aos pontos $(\log n_i, \log t_i)$, e o coeficiente $R^2$ indica o quanto os pontos seguem uma reta. A linguagem altera apenas a constante $C$, e não a inclinação, o que torna o expoente comparável entre linguagens. A qualidade dos métodos não exatos é a razão entre o valor da sua solução e o ótimo.
+
+% ==========================================================================
+\section{Resultados}
+\label{sec:resultados}
+
+Os resultados completos, com tabelas de tempo e de qualidade para cada família e cada tamanho, estão na monografia e no repositório do trabalho. Esta seção apresenta as quatro conclusões principais.
+
+\subsection{A implementação pesa tanto quanto o algoritmo}
+
+A Tabela~\ref{tab:hungaro} mostra o tempo das quatro implementações do método Húngaro na matriz de custos densa e uniforme. Todas implementam o mesmo algoritmo, com a mesma complexidade $O(n^3)$, mas a \texttt{benchaplin} chega a ser mais de oitenta vezes mais lenta que a \texttt{munkres} em $n = 30$, e a \texttt{mayorx}, que opera sobre vetores da biblioteca NumPy, é oito vezes mais rápida que a \texttt{munkres} em $n = 250$. Duas implementações apresentam \textbf{erros}. A \texttt{hunalgorithm} falha a partir de $n = 20$, por exceder um limite interno de iterações; a \texttt{benchaplin} muda de comportamento entre execuções sobre a mesma entrada (ora acerta, ora falha com erro de tipo, ora não termina), porque o erro depende da ordem de iteração de uma coleção, que o Python sorteia a cada processo. Optou-se por reportar esses erros, e não corrigi-los, pois o objeto de estudo é o conjunto de implementações efetivamente disponíveis.
+
+\begin{table}[htbp]
+\centering
+\caption{Atribuição linear, matriz densa uniforme: tempo de execução (mediana, em ms)}
+\label{tab:hungaro}
+\footnotesize
+\begin{tabular}{@{} l rrrrrr @{}}
+\toprule
+\textbf{Implementação} & $n=10$ & $n=20$ & $n=30$ & $n=50$ & $n=100$ & $n=250$ \\
+\midrule
+Húngaro (\texttt{munkres}) & 0,39 & 1,95 & 4,82 & 17,13 & 96,05 & 677,02 \\
+Húngaro (\texttt{benchaplin}) & 11,40 & 94,24 & 400,00 & erro & erro & erro \\
+Húngaro (\texttt{hunalgorithm}) & 2,08 & erro & erro & erro & erro & erro \\
+Húngaro (\texttt{mayorx}) & 1,02 & 2,17 & 7,37 & 12,09 & 28,87 & 85,47 \\
+Caminhos mínimos sucessivos & 0,46 & 2,60 & 6,85 & 29,79 & 248,79 & --- \\
+Gulosa ordenada (heurística) & 0,03 & 0,12 & 0,31 & 1,01 & 4,48 & 30,43 \\
+\bottomrule
+\end{tabular}
+
+\smallskip
+{\scriptsize Fonte: elaborado pelos autores. ---: não executado nesse tamanho.}
+\end{table}
+
+O mesmo ocorre em grafos gerais. No grafo denso ($p = 0{,}3$, $n = 100$), a implementação avaliada do algoritmo de Edmonds para cardinalidade leva 9,6 s, cerca de 1\,300 vezes o tempo da rotina do NetworkX (7,5 ms), embora ambas tenham a mesma complexidade. No peso máximo, a implementação de van Rantwijk é de duas a três vezes mais rápida que a rotina do NetworkX, que é uma adaptação dela. A complexidade assintótica, portanto, não basta para escolher um método: a qualidade da implementação disponível faz parte da escolha.
+
+\subsection{A estrutura da instância pode mudar a ordem entre os algoritmos}
+
+Na atribuição gargalo, o método de caminhos aumentantes é o mais rápido na matriz densa uniforme, com 67,6 ms contra 259,8 ms do método de \textit{threshold} em $n = 200$. Na matriz com apenas quatro valores distintos, a ordem se inverte: o \textit{threshold}, que faz uma busca binária sobre os valores de custo, leva 185,6 ms, contra 250,7 ms dos caminhos aumentantes. No casamento estável, o perfil correlacionado, em que todos os homens têm a mesma lista de preferências, leva ao pior caso do algoritmo de Gale-Shapley, com $n(n+1)/2$ propostas, contra apenas $n$ no perfil cíclico; só nele a complexidade cúbica da implementação de Lattas se manifesta, com 1\,161 ms em $n = 400$, contra 51 ms no perfil cíclico. Na atribuição linear, os erros das implementações aparecem apenas na matriz aleatória. Uma avaliação com uma única instância representativa teria ocultado essas diferenças.
+
+\subsection{O valor dos métodos aproximados depende do problema e da instância}
+
+Nas famílias aleatórias e estruturadas, os métodos com garantia de aproximação ficaram próximos do ótimo, bem acima da garantia de metade. Na cardinalidade máxima em grafos bipartidos, o Karp-Sipser encontrou o ótimo em todas as instâncias esparsas, e o guloso simples obteve entre 85\% e 98\% do ótimo, sendo de cinquenta a cem vezes mais rápido que o Hopcroft-Karp. Em grafos gerais, o Karp-Sipser chegou ao ótimo a partir de $n = 30$, e, no peso máximo, o guloso ordenado entregou entre 87\% e 96\% do ótimo e o Path Growing entre 78\% e 95\%.
+
+Essa margem, porém, é das instâncias, e não dos métodos. A Tabela~\ref{tab:adversarias} mostra que, nas famílias construídas contra cada método, todos caem para a sua garantia de metade, exceto o Karp-Sipser em grafos bipartidos, que caiu para três quartos no pior caso encontrado. Uma família que derrota um método não necessariamente derrota os outros: o Karp-Sipser encontra o ótimo no pente, porque a regra dos vértices de grau 1 casa cada folha com o seu vizinho antes de qualquer escolha arbitrária. Já as heurísticas sem garantia ficaram longe do ótimo na matriz aleatória: a gulosa ordenada da atribuição linear chegou a 2,2 vezes o custo ótimo, e as heurísticas gulosas da atribuição gargalo chegaram a doze vezes o gargalo ótimo. No emparelhamento induzido máximo, a heurística de grau mínimo alcançou ou quase alcançou o ótimo em todos os tamanhos em que o algoritmo exato foi executado ($n \le 40$).
+
+\begin{table}[htbp]
+\centering
+\caption{Qualidade dos métodos aproximados nas famílias adversárias (solução / ótimo, em \%, menor e maior valor entre os tamanhos)}
+\label{tab:adversarias}
+\footnotesize
+\begin{tabular}{@{} l l l r @{}}
+\toprule
+\textbf{Problema} & \textbf{Família} & \textbf{Algoritmo} & \textbf{Razão} \\
+\midrule
+Cardinalidade (bipartido) & Pente & Guloso simples & 50 \\
+ & & Karp-Sipser & 100 \\
+ & \textit{Gadget} do Karp-Sipser & Guloso simples & 75 \\
+ & & Karp-Sipser & 75 \\
+\addlinespace
+Cardinalidade (geral) & Pente & Guloso simples & 50--60 \\
+ & & Karp-Sipser & 100 \\
+ & & Path Growing & 50--60 \\
+ & \textit{Gadget} do Karp-Sipser & Guloso simples & 100 \\
+ & & Karp-Sipser & 50 \\
+ & & Path Growing & 50 \\
+\addlinespace
+Peso máximo (geral) & Caminho pesado & Path Growing & 75--100 \\
+ & & Guloso ordenado & 50 \\
+ & \textit{Gadget} do Path Growing & Path Growing & 50 \\
+ & & Guloso ordenado & 100 \\
+\bottomrule
+\end{tabular}
+
+\smallskip
+{\scriptsize Fonte: elaborado pelos autores.}
+\end{table}
+
+\subsection{O crescimento medido é, em geral, coerente com a teoria}
+
+A Tabela~\ref{tab:expoentes} confronta o expoente medido com a complexidade teórica, expressa em função de $n$, para uma instância representativa de cada problema. Os expoentes são, em geral, coerentes com a teoria e frequentemente ficam abaixo do previsto, pois o pior caso raramente se materializa nas instâncias típicas: os dois Hopcroft-Karp interpretados medem 1,20 e 1,09, diante de $n^{1,5}$, e as duas implementações do algoritmo de Edmonds ponderado medem cerca de 1,4, diante de $n^3$. As bibliotecas de núcleo compilado ficam muito abaixo das interpretadas no tempo absoluto, mas com inclinação semelhante, como prevê o modelo.
+
+\begin{table}[htbp]
+\centering
+\caption{Expoente empírico de crescimento frente à complexidade teórica}
+\label{tab:expoentes}
+\footnotesize
+\begin{tabular}{@{} l l l c c @{}}
+\toprule
+\textbf{Instância} & \textbf{Algoritmo} & \textbf{Teórico} & \textbf{Medido} & $R^2$ \\
+\midrule
+Bipartido denso & Edmonds-Karp & $n^3$ & 2,79 & 0,999 \\
+($V = 2n$, $E = 15n$) & Hopcroft-Karp & $n^{1,5}$ & 1,20 & 0,996 \\
+ & Hopcroft-Karp (NetworkX) & $n^{1,5}$ & 1,09 & 0,999 \\
+ & Guloso simples & $n$ & 1,00 & 1,000 \\
+\addlinespace
+Atribuição, matriz uniforme & Húngaro (\texttt{munkres}) & $n^3$ & 2,35 & 0,999 \\
+ & Jonker-Volgenant (lap) & $n^3$ & 1,68 & 0,987 \\
+ & Gulosa ordenada & $n^2 \log n$ & 2,21 & 0,999 \\
+\addlinespace
+Casamento estável, aleatório & Gale-Shapley (orientado a objetos) & $n^2$ & 3,28 & 0,996 \\
+ & Gale-Shapley (numérico) & $n^2$ & 1,94 & 0,999 \\
+\addlinespace
+Peso máximo, grafo esparso & van Rantwijk & $n^3$ & 1,39 & 0,989 \\
+ & Path Growing & $n$ & 0,86 & 0,980 \\
+\bottomrule
+\end{tabular}
+
+\smallskip
+{\scriptsize Fonte: elaborado pelos autores.}
+\end{table}
+
+As exceções são informativas. A variante orientada a objetos do Gale-Shapley mede 3,28 diante de um algoritmo quadrático: o sobrecusto da implementação a torna, na prática, super-quadrática, o que o tempo absoluto, sozinho, não deixaria claro. Já o método de caminhos aumentantes no grafo bipartido denso mede 2,61, mas com $R^2 = 0{,}917$, o menor de todas as medições, sinal de que o seu crescimento, nessa faixa, não é bem descrito por uma única potência de $n$.
+
+% ==========================================================================
+\section{Mapa dos problemas e roteiro de estudo}
+\label{sec:mapa}
+
+Quem estuda emparelhamento e fluxo pela primeira vez encontra muitos problemas e algoritmos, que dependem uns dos outros de formas pouco evidentes. A Figura~\ref{fig:mapa} organiza os conteúdos deste trabalho em um mapa: as colunas separam os fundamentos, os problemas em grafos bipartidos e os problemas em grafos gerais, e cada seta indica que o conteúdo de origem é pré-requisito do conteúdo de destino.
+
+\begin{figure}[htbp]
+    \centering
+    \begin{tikzpicture}[
+        x=1cm, y=1cm,
+        no/.style={draw, rounded corners=2pt, align=center, font=\scriptsize, text width=4.1cm, minimum height=0.8cm, inner sep=2pt, execute at begin node={\hyphenpenalty=10000\exhyphenpenalty=10000}},
+        cab/.style={font=\footnotesize\bfseries, align=center},
+        seta/.style={-{Stealth[length=1.8mm]}, semithick, gray!70!black},
+    ]
+        \node[cab] at (0, 1.0) {Fundamentos};
+        \node[cab] at (5.0, 1.0) {Grafos bipartidos};
+        \node[cab] at (10.0, 1.0) {Grafos gerais};
+
+        \node[no] (busca) at (0, 0)    {Busca em largura e em profundidade};
+        \node[no] (berge) at (0, -1.3) {Emparelhamentos e caminhos aumentantes};
+        \node[no] (fluxo) at (0, -2.6) {Fluxo máximo};
+        \node[no] (cmin)  at (0, -3.9) {Caminhos mínimos e potenciais};
+        \node[no] (pl)    at (0, -5.2) {Programação linear e dualidade};
+
+        \node[no] (kuhn)  at (5.0, 0)    {Algoritmo de Kuhn};
+        \node[no] (ek)    at (5.0, -1.3) {Edmonds-Karp e Dinic};
+        \node[no] (hk)    at (5.0, -2.6) {Hopcroft-Karp};
+        \node[no] (hung)  at (5.0, -3.9) {Método Húngaro e Jonker-Volgenant};
+        \node[no] (garg)  at (5.0, -5.2) {Atribuição gargalo};
+        \node[no] (gul)   at (5.0, -6.5) {Guloso simples e Karp-Sipser};
+        \node[no] (gs)    at (5.0, -7.8) {Gale-Shapley};
+
+        \node[no] (edm)   at (10.0, 0)    {Edmonds: flores};
+        \node[no] (edmp)  at (10.0, -5.2) {Edmonds ponderado};
+        \node[no] (pg)    at (10.0, -6.5) {Path Growing e guloso ordenado};
+        \node[no] (mim)   at (10.0, -7.8) {Emparelhamento induzido máximo};
+
+        \draw[seta] (busca) -- (kuhn);
+        \draw[seta] (berge) -- (kuhn);
+        \draw[seta] (berge.east) -- ++(0.3,0) |- (gul.west);
+        \draw[seta] (berge.east) -- ++(0.3,0) |- (gs.west);
+        \draw[seta] (fluxo) -- (ek);
+        \draw[seta] (kuhn) -- (ek);
+        \draw[seta] (ek) -- (hk);
+        \draw[seta] (cmin) -- (hung);
+        \draw[seta] (pl) -- (hung);
+        \draw[seta] (hung) -- (garg);
+        \draw[seta] (kuhn) -- (edm);
+        \draw[seta] (edm) -- (edmp);
+        \draw[seta] (pl.south east) .. controls (3.2,-6.0) and (7.4,-6.0) .. (edmp.south west);
+        \draw[seta] (gul) -- (pg);
+        \draw[seta] (gul) -- (mim);
+    \end{tikzpicture}
+    \caption{Mapa de pré-requisitos entre os conteúdos do trabalho}
+    \label{fig:mapa}
+\end{figure}
+
+O mapa sugere um roteiro de estudo. Depois das buscas em grafos e do lema de Berge, o algoritmo de Kuhn é o melhor ponto de partida, por ser a aplicação direta do lema; em seguida vêm a redução a fluxo máximo, com Edmonds-Karp e Dinic, e o Hopcroft-Karp, que é o algoritmo de Dinic especializado para essa rede. Os métodos aproximados simples exigem apenas a definição de emparelhamento maximal e mostram, por contraste, o que os exatos garantem a mais, e o Gale-Shapley é independente dos demais. A atribuição exige caminhos mínimos, potenciais e, para entender por que os métodos funcionam, a dualidade da programação linear. Nos grafos gerais, o algoritmo de Edmonds estende o de Kuhn com a contração de flores, e a sua versão ponderada, que reúne as flores e a dualidade, é o conteúdo mais difícil. O emparelhamento induzido máximo, por ser NP-difícil, muda o foco para reduções e heurísticas e fecha o roteiro.
+
+% ==========================================================================
+\section{Conclusões}
+\label{sec:conclusao}
+
+Este trabalho levantou sete problemas de emparelhamento em grafos e os seus métodos exatos, aproximados e heurísticos, e os comparou em um ambiente de testes unificado. Quatro conclusões se destacam: a implementação pesa tanto quanto o algoritmo, com diferenças de mais de setenta vezes entre implementações do mesmo método e erros em duas delas; a estrutura da instância pode inverter a ordem entre os algoritmos; os métodos aproximados ficam muito acima da sua garantia em instâncias aleatórias, mas a atingem em famílias construídas contra eles; e o crescimento medido é, em geral, coerente com a complexidade teórica, com exceções que revelam sobrecustos de implementação.
+
+Como trabalhos futuros, destacam-se a inclusão no ambiente dos algoritmos descritos e não avaliados, como o de Dinic, o de Micali e Vazirani e a versão otimizada do Edmonds ponderado \citep{galil_micali_gabow}; de outras implementações e algoritmos de fluxo, como os mantidos pelo CP-Algorithms \citep{cpalgo_hungarian, cpalgo_dinic} e o Push-Relabel \citep{cpalgo_pushrelabel}; de métricas independentes da linguagem, como a contagem de operações elementares; de instâncias reais das aplicações citadas; e de problemas deixados fora do escopo, como o b-emparelhamento, o problema dos colegas de quarto estáveis e as variações NP-difíceis, como a atribuição quadrática.
+
+\bibliographystyle{sbc-ptbr}
+\bibliography{artigo}
+
+\end{document}

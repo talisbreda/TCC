@@ -16,7 +16,7 @@ servem de referência, aparecem nas tabelas de qualidade e na análise de
 crescimento (Seção~\ref{sec:crescimento}). Para
 cada instância, a tabela de tempo é seguida da tabela de qualidade. Todos os valores são gerados
 diretamente a partir dos dados medidos. A Tabela~\ref{tab:proveniencia} relaciona cada
-algoritmo destas tabelas ao seu pseudocódigo e à sua origem. Ao final, discutem-se os defeitos
+algoritmo destas tabelas ao seu pseudocódigo e à sua origem. Ao final, discutem-se os erros
 encontrados em implementações públicas e o crescimento empírico dos tempos frente
 à complexidade teórica.
 
@@ -57,7 +57,7 @@ marcadores:
     termina com erro de atributo (\texttt{AttributeError}) do Python;
     \item \textbf{BugPerc:} a implementação \texttt{hunalgorithm} do método Húngaro
     termina com erro (\texttt{OSError}) ao exceder um limite interno de iterações.
-    Os dois defeitos são discutidos na Seção~\ref{sec:defeitos};
+    Os dois erros são discutidos na Seção~\ref{sec:defeitos};
     \item \textbf{0 =ref:} no casamento estável, a solução tem zero pares
     bloqueantes, ou seja, é estável, e coincide com o emparelhamento ótimo para os
     homens calculado pela implementação numérica, usada como referência;
@@ -180,13 +180,13 @@ custo obtido fica entre 1{,}5 e 2{,}2 vezes o ótimo, tendendo a crescer com $n$
 Em $n = 250$, ela leva 30~ms na matriz aleatória, menos que qualquer Húngaro
 interpretado.
 
-Os defeitos das implementações \texttt{benchaplin} e \texttt{hunalgorithm}, marcados como
+Os erros das implementações \texttt{benchaplin} e \texttt{hunalgorithm}, marcados como
 \texttt{BugAttr} e \texttt{BugPerc} nas
 Tabelas~\ref{tab:assignment-matriz-1-densa-uniforme-custo-in-1-100-tempo-python}
 e~\ref{tab:assignment-matriz-1-densa-uniforme-custo-in-1-100-qualidade},
 manifestam-se \textbf{exclusivamente na matriz densa aleatória}. Nas matrizes
 estruturadas, que produzem padrões de custo mais regulares, ambas concluem
-normalmente. Os dois defeitos são discutidos na Seção~\ref{sec:defeitos}.
+normalmente. Os dois erros são discutidos na Seção~\ref{sec:defeitos}.
 
 % ---------------------------------------------------------------------------
 \section{Atribuição gargalo}
@@ -417,25 +417,25 @@ crescimento de caminho obtêm metade do ótimo; nos grafos gerais, chegam a 60\%
 $n = 10$, pois, quando o caminho tem um número ímpar $k$ de vértices, o último deles
 ainda se emparelha com a sua folha, e a razão $\lceil k/2 \rceil / k$ só tende a
 metade com o crescimento de $k$. O Karp-Sipser geral e o Path Growing ponderado obtêm
-exatamente metade nos seus gadgets, e o guloso ordenado obtém 50,5\% no caminho
+exatamente metade nos seus \textit{gadgets}, e o guloso ordenado obtém 50,5\% no caminho
 pesado. O Karp-Sipser bipartido é a exceção: no pior grafo encontrado, fica em três
 quartos do ótimo.
 
 Uma família que derrota um método não derrota necessariamente os outros. O
 Karp-Sipser encontra o ótimo no pente, porque a regra dos vértices de grau 1 casa
 cada folha com o seu vizinho antes de qualquer escolha arbitrária. O guloso simples
-encontra o ótimo no gadget do Karp-Sipser, em que a ordem das arestas o leva a
+encontra o ótimo no \textit{gadget} do Karp-Sipser, em que a ordem das arestas o leva a
 escolher primeiro arestas entre um centro e um vértice externo, e o guloso ordenado
-encontra o ótimo no gadget do Path Growing. As garantias de metade são, portanto,
+encontra o ótimo no \textit{gadget} do Path Growing. As garantias de metade são, portanto,
 justas, e o pior caso de cada método depende de uma estrutura específica, que as
 famílias aleatórias não produzem.
 
 % ---------------------------------------------------------------------------
-\section{Defeitos em implementações públicas}
+\section{Erros em implementações públicas}
 \label{sec:defeitos}
 
 Duas das
-quatro implementações do método Húngaro avaliadas apresentam defeitos, ambos
+quatro implementações do método Húngaro avaliadas apresentam erros, ambos
 manifestados apenas na matriz densa aleatória, como visto nas
 Tabelas~\ref{tab:assignment-matriz-1-densa-uniforme-custo-in-1-100-tempo-python}
 e~\ref{tab:assignment-matriz-1-densa-uniforme-custo-in-1-100-qualidade}.
@@ -444,17 +444,18 @@ A primeira (\texttt{hunalgorithm}, marcador \texttt{BugPerc}) falha de forma
 determinística a partir de $n = 20$, por exceder um limite interno de iterações
 previsto em seu próprio código.
 
-A segunda (\texttt{benchaplin}, marcador \texttt{BugAttr}) é
-\textbf{não determinística entre execuções}. Sobre exatamente a mesma matriz de
+A segunda (\texttt{benchaplin}, marcador \texttt{BugAttr}) \textbf{muda de
+comportamento entre execuções}. Sobre exatamente a mesma matriz de
 entrada, a implementação ora retorna o custo ótimo correto, ora falha com um erro
 de tipo, ora ingressa em um caminho de execução tão lento que não conclui em tempo
-praticável. A causa é a dependência do defeito quanto à ordem de iteração de uma
-coleção de objetos, que a linguagem aleatoriza a cada processo. Por causa desse
-defeito, foi preciso fixar a semente dessa aleatorização
+praticável. O código em si é determinístico: a causa é a dependência do erro
+quanto à ordem de iteração de uma coleção de objetos, que a linguagem aleatoriza a
+cada processo. Por causa desse
+erro, foi preciso fixar a semente dessa aleatorização
 (Seção~\ref{sec:ambiente}) para que os resultados fossem reprodutíveis. Com a semente fixada, a rodada definitiva registra o erro a partir
 de $n = 50$.
 
-Optou-se por \textbf{reportar} esses defeitos, e não corrigi-los: como o objeto de
+Optou-se por \textbf{reportar} esses erros, e não corrigi-los: como o objeto de
 estudo é o conjunto de implementações efetivamente disponíveis, corrigi-los
 apagaria um resultado legítimo sobre a qualidade do que se encontra publicado.
 

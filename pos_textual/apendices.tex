@@ -1,0 +1,84 @@
+%!TeX root = ../main.tex
+
+% ==================================================================================================================================
+% Apêndices
+% ==================================================================================================================================
+\begin{apendicesenv}
+
+\partapendices
+
+% ---------------------------------------------------------------------------
+\chapter{Artigo sobre o trabalho}
+\label{ap:artigo}
+
+Este apêndice contém o artigo sobre este trabalho, no formato da Sociedade Brasileira de Computação (SBC).
+
+\includepdf[pages=-, pagecommand={}, scale=0.9]{artigo/artigo.pdf}
+
+% ---------------------------------------------------------------------------
+\chapter{Código-fonte: acesso e utilização}
+\label{ap:codigo}
+
+O código-fonte do ambiente de testes, os geradores de instâncias, os resultados brutos e o código-fonte desta monografia estão disponíveis publicamente em:
+
+\begin{center}
+    \url{https://github.com/talisbreda/TCC}
+\end{center}
+
+\section{Organização do repositório}
+
+\begin{alineas}
+    \item \texttt{repository/}: código-fonte de terceiros, um subdiretório por problema, mantido exatamente como foi obtido (Seção~\ref{sec:arquitetura});
+    \item \texttt{src/}: adaptadores que traduzem cada algoritmo para a interface padrão do seu problema, implementações próprias, geradores de instâncias e o módulo de medição. O cabeçalho de cada adaptador registra a fonte original e o endereço do repositório de onde o código veio;
+    \item \texttt{results/}: resultados brutos de cada problema, em CSV, e as tabelas em \LaTeX{} usadas no Capítulo~\ref{cap:resultados};
+    \item \texttt{main.tex}, \texttt{capitulos/}, \texttt{pre\_textual/} e \texttt{pos\_textual/}: código-fonte desta monografia; \texttt{artigo/}: código-fonte do artigo do Apêndice~\ref{ap:artigo}.
+\end{alineas}
+
+\section{Requisitos e instalação}
+
+O ambiente requer Python 3.12 ou superior e as bibliotecas NumPy, SciPy, NetworkX, igraph e lap, com as versões fixadas no arquivo \texttt{requirements.txt}. A instalação é feita com:
+
+\begin{verbatim}
+git clone https://github.com/talisbreda/TCC.git
+cd TCC
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+\end{verbatim}
+
+\section{Execução dos experimentos}
+
+Cada problema tem um \textit{script} de \textit{benchmark} próprio, executável de forma independente:
+
+\begin{verbatim}
+python src/mcm/mcm_benchmark.py
+python src/assignment/assignment_benchmark.py
+python src/bottleneck/bottleneck_benchmark.py
+python src/stable-marriage/stable_marriage_benchmark.py
+python src/general/general_benchmark.py
+python src/mim/mim_benchmark.py
+python src/adversarial/adversarial_benchmark.py
+\end{verbatim}
+
+Cada \textit{script} gera as instâncias do seu problema (Seção~\ref{sec:geradores}), executa todos os algoritmos com o protocolo da Seção~\ref{sec:protocolo} e grava, em \texttt{results/}, os dados brutos, a qualidade das soluções e o expoente empírico de crescimento, além das tabelas em \LaTeX{} em \texttt{results/tex/}. O \textit{benchmark} de atribuição é o mais demorado, da ordem de dezenas de minutos, por causa da implementação \texttt{benchaplin} (Seção~\ref{sec:defeitos}); para reproduzir exatamente os resultados publicados, deve-se fixar a variável de ambiente \texttt{PYTHONHASHSEED} (Seção~\ref{sec:ambiente}).
+
+Os tempos publicados foram medidos na máquina da Tabela~\ref{tab:maquina}; medições em outra máquina não são comparáveis em valor absoluto, mas os expoentes de crescimento e a qualidade das soluções devem se manter.
+
+\section{Compilação dos documentos}
+
+O artigo deve ser compilado antes da monografia, que o inclui como apêndice:
+
+\begin{verbatim}
+cd artigo
+pdflatex artigo.tex
+bibtex artigo
+pdflatex artigo.tex
+pdflatex artigo.tex
+cd ..
+pdflatex main.tex
+bibtex main
+pdflatex main.tex
+pdflatex main.tex
+\end{verbatim}
+
+\end{apendicesenv}

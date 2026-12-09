@@ -1,0 +1,81 @@
+% sbc-template.sty
+% Estilo para artigos da SBC, montado a partir das instruções do modelo
+% "Instruções para autores de conferências da SBC" (Template_artigo_SBC.pdf):
+%  - A4, coluna única; margens: 3,5 cm superior, 2,5 cm inferior, 3,0 cm laterais;
+%  - Times 12 pt, 6 pt antes de cada parágrafo, sem cabeçalho, rodapé ou número de página;
+%  - título 16 pt negrito centrado; autores 12 pt negrito; endereços 12 pt; e-mails Courier 10 pt;
+%  - abstract/resumo recuados 0,8 cm dos dois lados, com a palavra inicial em negrito;
+%  - seções 13 pt negrito, subseções 12 pt negrito, 12 pt de espaço antes;
+%  - primeiro parágrafo da seção sem recuo, demais com recuo de 1,27 cm;
+%  - legendas em Helvetica 10 pt negrito, centradas se curtas, senão justificadas e recuadas 0,8 cm;
+%  - referências 12 pt, 6 pt antes de cada uma, recuo de 0,5 cm a partir da segunda linha.
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{sbc-template}[2026/12/08 Estilo SBC]
+
+\RequirePackage{times}
+\RequirePackage[a4paper,top=3.5cm,bottom=2.5cm,left=3cm,right=3cm,
+                headheight=0pt,headsep=0pt,footskip=0pt]{geometry}
+\RequirePackage{titlesec}
+\RequirePackage{caption}
+
+% ---------------------------------------------------------------- página
+\pagestyle{empty}
+\AtBeginDocument{\thispagestyle{empty}}
+\setlength{\parindent}{1.27cm}
+\setlength{\parskip}{6pt}
+
+% ---------------------------------------------------------------- seções
+\titleformat{\section}{\fontsize{13}{15}\selectfont\bfseries}{\thesection.}{0.5em}{}
+\titleformat{\subsection}{\fontsize{12}{14}\selectfont\bfseries}{\thesubsection.}{0.5em}{}
+\titleformat{\subsubsection}{\fontsize{12}{14}\selectfont\bfseries}{\thesubsubsection.}{0.5em}{}
+\titlespacing*{\section}{0pt}{12pt}{0pt}
+\titlespacing*{\subsection}{0pt}{12pt}{0pt}
+\titlespacing*{\subsubsection}{0pt}{12pt}{0pt}
+
+% ---------------------------------------------------------------- legendas
+\DeclareCaptionFont{sbc}{\fontsize{10}{12}\selectfont\sffamily\bfseries}
+\captionsetup{font=sbc,labelsep=period,justification=justified,
+              singlelinecheck=true,margin=0.8cm,skip=6pt}
+\captionsetup[table]{position=top}
+
+% ---------------------------------------------------------------- primeira página
+\def\@address{}
+\def\@email{}
+\newcommand{\address}[1]{\gdef\@address{#1}}
+\newcommand{\email}[1]{\gdef\@email{#1}}
+
+\renewcommand{\maketitle}{%
+  \begin{center}
+    \vspace*{12pt}%
+    {\fontsize{16}{20}\selectfont\bfseries\@title\par}%
+    \vspace{12pt}%
+    {\fontsize{12}{14}\selectfont\bfseries\@author\par}%
+    \vspace{12pt}%
+    {\fontsize{12}{14}\selectfont\@address\par}%
+    \vspace{6pt}%
+    {\fontsize{10}{12}\selectfont\ttfamily\@email\par}%
+    \vspace{6pt}%
+  \end{center}%
+}
+
+\renewenvironment{abstract}{%
+  \list{}{\leftmargin=0.8cm\rightmargin=0.8cm\listparindent=0pt\itemindent=0pt
+          \parsep=0pt\topsep=6pt}%
+  \item\relax\textbf{Abstract.}~\ignorespaces
+}{\endlist}
+
+\newenvironment{resumo}{%
+  \list{}{\leftmargin=0.8cm\rightmargin=0.8cm\listparindent=0pt\itemindent=0pt
+          \parsep=0pt\topsep=6pt}%
+  \item\relax\textbf{Resumo.}~\ignorespaces
+}{\endlist}
+
+% ---------------------------------------------------------------- referências
+% Citação no formato [Knuth 1984] ou Knuth (1984), como recomenda o modelo.
+\RequirePackage[square]{natbib}
+\setcitestyle{aysep={},yysep={,},notesep={, }}
+\setlength{\bibhang}{0.5cm}
+\setlength{\bibsep}{6pt}
+\renewcommand{\bibsection}{\section*{Referências}}
+
+\endinput

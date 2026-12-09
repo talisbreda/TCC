@@ -25,6 +25,7 @@
 \pgfplotsset{compat=1.18}
 \usetikzlibrary{arrows.meta, calc}
 \usepackage{adjustbox}
+\usepackage{pdfpages}  % inclui o artigo (Apêndice A)
 \hypersetup{hidelinks} % hyperref é carregado pela classe abntex2
 \usepackage[alf]{abntex2cite}
 \usepackage{babel}
@@ -201,6 +202,8 @@ backgroundcolor=\color{lightgray},   % set background color
 
 \bibliographystyle{abntex2-alf}
 \bibliography{pos_textual/referencias}
+
+\input{pos_textual/apendices}
 
 
 \end{document}

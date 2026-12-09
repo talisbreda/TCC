@@ -6,7 +6,7 @@
 \chapter{Metodologia}
 \label{cap:metodologia}
 
-Este capítulo descreve o ambiente de testes construído para implementar e comparar os algoritmos dos capítulos anteriores. Todo o código do ambiente, os geradores de instâncias e os resultados brutos estão disponíveis no repositório do trabalho\footnote{\url{https://github.com/talisbreda/TCC}}. São apresentados a arquitetura do ambiente, a interface padrão de cada problema, os geradores de instância, o protocolo de medição, os critérios de comparação, a máquina utilizada e a origem e a adaptação de cada algoritmo, para que os resultados do capítulo seguinte possam ser reproduzidos.
+Este capítulo descreve o ambiente de testes construído para implementar e comparar os algoritmos dos capítulos anteriores. Todo o código do ambiente, os geradores de instâncias e os resultados brutos estão disponíveis no repositório do trabalho\footnote{\url{https://github.com/talisbreda/TCC}}, e o Apêndice~\ref{ap:codigo} descreve como acessá-lo e utilizá-lo. São apresentados a arquitetura do ambiente, a interface padrão de cada problema, os geradores de instância, o protocolo de medição, os critérios de comparação, a máquina utilizada e a origem e a adaptação de cada algoritmo, para que os resultados do capítulo seguinte possam ser reproduzidos.
 
 % ---------------------------------------------------------------------------
 \section{Arquitetura do ambiente de testes}
@@ -14,7 +14,7 @@ Este capítulo descreve o ambiente de testes construído para implementar e comp
 
 O ambiente é separado em três camadas:
 \begin{alineas}
-    \item \textbf{repositório de código de terceiros:} contém os códigos de algoritmos obtidos de repositórios públicos, em sua maioria do GitHub. Esses códigos são usados exatamente como foram publicados, sem nenhuma alteração, nem mesmo para corrigir defeitos (Seção~\ref{sec:defeitos}). As bibliotecas maduras usadas como referência (NetworkX, SciPy, igraph e lap) não ficam nesta camada: são instaladas pelo gerenciador de pacotes do Python, com versões fixadas;
+    \item \textbf{repositório de código de terceiros:} contém os códigos de algoritmos obtidos de repositórios públicos, em sua maioria do GitHub. Esses códigos são usados exatamente como foram publicados, sem nenhuma alteração, nem mesmo para corrigir erros (Seção~\ref{sec:defeitos}). As bibliotecas maduras usadas como referência (NetworkX, SciPy, igraph e lap) não ficam nesta camada: são instaladas pelo gerenciador de pacotes do Python, com versões fixadas;
     \item \textbf{adaptadores/\textit{wrappers}:} como os algoritmos divergem quanto aos formatos de entrada e saída, e até mesmo quanto à linguagem, essa camada foi criada com o intuito de traduzir cada um dos algoritmos para o formato padrão do trabalho, para que todos sejam testados nas mesmas condições. Quando o código original não pode ser usado diretamente, a reimplementação também fica nesta camada, de modo que o original permanece intacto no repositório;
     \item \textbf{módulo de medição:} é a parte que executa e mede os testes, responsável por cronometragem, verificação e gravação dos resultados. Para cada problema, um \textit{script} de \textit{benchmark} gera as instâncias e aciona este módulo, que executa todos os algoritmos por meio dos seus \textit{wrappers}. Isso garante que todos sejam submetidos ao mesmo protocolo, e que possam ser feitas comparações entre algoritmos sob condições idênticas.
 \end{alineas}
@@ -95,9 +95,9 @@ Para cada problema, definiram-se famílias com características distintas, de mo
         \addlinespace
         \multicolumn{3}{@{}l}{\textit{Famílias adversárias dos métodos aproximados (Seção~\ref{sec:familias_adversarias})}} \\
         Pente & caminho com uma folha em cada vértice; arestas do caminho primeiro & 50--250; 10--100\textsuperscript{d} \\
-        Gadget do Karp-Sipser & cópias disjuntas de um grafo pequeno sem vértice de grau 1 & idem \\
+        \textit{Gadget} do Karp-Sipser & cópias disjuntas de um grafo pequeno sem vértice de grau 1 & idem \\
         Caminho pesado & cópias de um caminho de três arestas com pesos 100, 101 e 100 & 10--100 \\
-        Gadget do Path Growing & cópias de um caminho de quatro arestas com pesos 99, 50, 99 e 1 & 10--100 \\
+        \textit{Gadget} do Path Growing & cópias de um caminho de quatro arestas com pesos 99, 50, 99 e 1 & 10--100 \\
         \bottomrule
     \end{tabularx}
     \fonte{Elaborado pelo autor.}
@@ -300,9 +300,9 @@ As famílias anteriores não são construídas contra nenhum algoritmo específi
 
 \begin{alineas}
     \item \textbf{pente:} um caminho de $k$ vértices com uma folha ligada a cada um deles, com as arestas do caminho listadas primeiro. O método guloso e o crescimento de caminho escolhem as arestas do caminho, que bloqueiam as folhas, e obtêm cerca de $k/2$ arestas, enquanto o emparelhamento máximo liga cada vértice do caminho à sua folha e tem $k$ arestas. É usado na cardinalidade máxima em grafos bipartidos e gerais;
-    \item \textbf{gadget do Karp-Sipser:} nos grafos gerais, dois vértices centrais adjacentes e três vértices ligados a ambos. Como nenhum vértice tem grau 1, a regra 2 escolhe uma aresta arbitrária; se a escolhida é a dos centros, os outros três ficam isolados, e o método obtém uma aresta contra duas do ótimo. Nos grafos bipartidos, o pior grafo encontrado tem quatro vértices de cada lado e leva o Karp-Sipser a três quartos do ótimo;
+    \item \textbf{\textit{gadget} do Karp-Sipser:} nos grafos gerais, dois vértices centrais adjacentes e três vértices ligados a ambos. Como nenhum vértice tem grau 1, a regra 2 escolhe uma aresta arbitrária; se a escolhida é a dos centros, os outros três ficam isolados, e o método obtém uma aresta contra duas do ótimo. Nos grafos bipartidos, o pior grafo encontrado tem quatro vértices de cada lado e leva o Karp-Sipser a três quartos do ótimo;
     \item \textbf{caminho pesado:} um caminho de três arestas com pesos 100, 101 e 100. O guloso ordenado escolhe a aresta central, de peso 101, contra 200 do ótimo;
-    \item \textbf{gadget do Path Growing:} um caminho de quatro arestas com pesos 99, 50, 99 e 1, cujo vértice de menor índice é o segundo do caminho. O primeiro caminho construído começa nesse vértice e termina após a primeira aresta de peso 99; o segundo começa pela outra aresta de peso 99. Como a alternância entre $M_1$ e $M_2$ continua de um caminho para o outro, as duas arestas caem em emparelhamentos diferentes, e cada um fica com metade do ótimo.
+    \item \textbf{\textit{gadget} do Path Growing:} um caminho de quatro arestas com pesos 99, 50, 99 e 1, cujo vértice de menor índice é o segundo do caminho. O primeiro caminho construído começa nesse vértice e termina após a primeira aresta de peso 99; o segundo começa pela outra aresta de peso 99. Como a alternância entre $M_1$ e $M_2$ continua de um caminho para o outro, as duas arestas caem em emparelhamentos diferentes, e cada um fica com metade do ótimo.
 \end{alineas}
 
 As cópias ocupam blocos de oito rótulos consecutivos, e os vértices que sobram ficam isolados. A escolha arbitrária da regra 2 do Karp-Sipser depende da ordem em que a implementação percorre os vizinhos de um vértice, que por sua vez depende dos rótulos; o alinhamento em blocos faz com que todas as cópias repitam a escolha da primeira. Sem esse alinhamento, parte das cópias escapa da armadilha e o Karp-Sipser fica acima de metade, o que mostra que o seu pior caso exige que a escolha da regra 2 seja adversa.
@@ -317,7 +317,7 @@ Um protocolo de medição foi criado a fim de reduzir o quanto fontes de ruído 
     \item \textbf{execução de aquecimento:} a primeira execução de cada célula é descartada da cronometragem, para que as repetições medidas não paguem custos de importação, alocação inicial e \textit{caches} frios. O resultado dessa execução é o utilizado na verificação de qualidade;
     \item \textbf{coletor de lixo:} é desligado durante a execução de uma célula inteira, e religado entre células, a fim de não comprometer o resultado da execução;
     \item \textbf{mediana:} cada célula reporta a mediana dos tempos, ao invés da média, para dar mais robustez com relação a interrupções momentâneas;
-    \item \textbf{limite de tempo por célula:} impede que um algoritmo defeituoso inviabilize toda a suíte de testes. Ele foi necessário por causa de um defeito discutido na Seção~\ref{sec:defeitos}. O limite, de 120 segundos, é aplicado à execução de aquecimento: se ela o excede, é interrompida, a célula é marcada como estourada e os tamanhos maiores daquele algoritmo não são executados, pois também estourariam. A exceção é o problema de atribuição, em que todos os tamanhos são executados mesmo após um estouro, pois um dos algoritmos falha de forma não-monótona no tamanho da entrada. O limite é verificado apenas em torno do aquecimento, e não a cada operação do algoritmo, para não adicionar custo à região cronometrada.
+    \item \textbf{limite de tempo por célula:} impede que um algoritmo com erro inviabilize toda a suíte de testes. Ele foi necessário por causa de um erro discutido na Seção~\ref{sec:defeitos}. O limite, de 120 segundos, é aplicado à execução de aquecimento: se ela o excede, é interrompida, a célula é marcada como estourada e os tamanhos maiores daquele algoritmo não são executados, pois também estourariam. A exceção é o problema de atribuição, em que todos os tamanhos são executados mesmo após um estouro, pois um dos algoritmos falha de forma não-monótona no tamanho da entrada. O limite é verificado apenas em torno do aquecimento, e não a cada operação do algoritmo, para não adicionar custo à região cronometrada.
 \end{alineas}
 
 % ---------------------------------------------------------------------------

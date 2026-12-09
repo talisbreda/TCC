@@ -10,10 +10,10 @@
 Este capítulo apresenta os quatro problemas de emparelhamento em grafos bipartidos estudados neste trabalho. Todos compartilham a mesma estrutura de entrada, um grafo cujos vértices se dividem em dois conjuntos disjuntos, com arestas apenas entre eles, e diferem quanto ao objetivo da otimização:
 
 \begin{alineas}
-    \item \textbf{emparelhamento de cardinalidade máxima:} maximizar o número de arestas do emparelhamento, sem pesos;
-    \item \textbf{problema de atribuição:} encontrar o emparelhamento perfeito de menor custo total;
-    \item \textbf{problema de atribuição gargalo:} encontrar o emparelhamento perfeito cuja aresta mais cara seja a mais barata possível;
-    \item \textbf{emparelhamento estável:} encontrar um emparelhamento em que nenhum par prefira estar junto a permanecer com os parceiros atuais, a partir de listas de preferências.
+    \item \textbf{emparelhamento de cardinalidade máxima:} dado um grafo bipartido $G = (U, V; E)$, encontrar um emparelhamento $M \subseteq E$ que maximize $|M|$;
+    \item \textbf{problema de atribuição:} dados um grafo bipartido completo $G = (U, V; E)$, com $|U| = |V| = n$, e uma função de custo $c : E \to \mathbb{R}$, encontrar um emparelhamento perfeito $M$ que minimize $\sum_{e \in M} c(e)$;
+    \item \textbf{problema de atribuição gargalo:} com a mesma entrada do problema de atribuição, encontrar um emparelhamento perfeito $M$ que minimize $\max_{e \in M} c(e)$;
+    \item \textbf{emparelhamento estável:} dados um grafo bipartido completo $G = (U, V; E)$, com $|U| = |V| = n$, e, para cada vértice, uma ordem estrita de preferência sobre os vértices da outra parte, encontrar um emparelhamento perfeito $M$ sem par bloqueante, isto é, sem um par $\{u, v\} \notin M$ em que $u$ prefere $v$ ao seu parceiro em $M$ e $v$ prefere $u$ ao seu parceiro em $M$.
 \end{alineas}
 
 Cada problema é apresentado na mesma sequência: a definição e as propriedades necessárias aos algoritmos, os algoritmos exatos, os algoritmos aproximados e as heurísticas, classificados conforme a Seção~\ref{sec:tipos_metodo}, e uma tabela-resumo com a complexidade, o tipo e uma breve descrição de cada método.

@@ -77,8 +77,8 @@ reajustando afetam a celula que estava em execucao.
 
 ### 4. Aleatoriedade de hash entre processos (`PYTHONHASHSEED`)
 
-Descoberto na migração do benchmark de atribuição: o wrapper `benchaplin` é
-**não-determinístico entre processos** — sobre a mesma matriz, ora retorna o
+Descoberto na migração do benchmark de atribuição: o wrapper `benchaplin`
+**muda de comportamento entre processos**: o código é determinístico, mas, sobre a mesma matriz, ora retorna o
 custo correto, ora falha com `AttributeError`, conforme a ordem de iteração de
 um conjunto de objetos, que o Python randomiza por processo.
 

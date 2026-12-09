@@ -175,7 +175,7 @@ def gravar_resumo_latex(registros, caminho):
                 lo, hi = min(razoes), max(razoes)
                 faixa = _pct(lo) if _pct(lo) == _pct(hi) else f"{_pct(lo)}--{_pct(hi)}"
                 col_prob = _PROBLEMA[problema] if primeira_do_problema else ""
-                col_fam = rotulo.replace(" (bipartido)", "") if j == 0 else ""
+                col_fam = rotulo.replace(" (bipartido)", "").replace("Gadget", "\\textit{Gadget}") if j == 0 else ""
                 linhas.append(f"        {col_prob} & {col_fam} & {alg} & {faixa} \\\\")
                 primeira_do_problema = False
             linhas.append("        \\addlinespace")

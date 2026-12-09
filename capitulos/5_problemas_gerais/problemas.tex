@@ -3,6 +3,14 @@
 
 Ao contrário dos problemas em grafos bipartidos, problemas de emparelhamento em grafos gerais podem ser consideravelmente mais complexos. Alguns dos problemas apresentados neste capítulo, como o emparelhamento de cardinalidade máxima e o de peso máximo, são resolvidos por algoritmos exatos em tempo polinomial. Outros, como o emparelhamento induzido máximo, são NP-difíceis: não se conhece algoritmo de tempo polinomial que os resolva, e a existência de um implicaria P = NP.
 
+Os três problemas recebem um grafo não direcionado $G = (V, E)$, sem a restrição de ser bipartido, e são definidos da seguinte forma:
+
+\begin{alineas}
+    \item \textbf{emparelhamento de cardinalidade máxima:} encontrar um emparelhamento $M \subseteq E$ que maximize $|M|$;
+    \item \textbf{emparelhamento de peso máximo:} dada uma função de peso $w : E \to \mathbb{R}$, encontrar um emparelhamento $M$ que maximize $w(M) = \sum_{e \in M} w(e)$;
+    \item \textbf{emparelhamento induzido máximo:} encontrar um emparelhamento $M$ que maximize $|M|$ entre os emparelhamentos induzidos, isto é, aqueles em que nenhuma aresta de $E \setminus M$ liga dois vértices cobertos por $M$.
+\end{alineas}
+
 \input{capitulos/5_problemas_gerais/1_emp-card-max.tex}
 \input{capitulos/5_problemas_gerais/2_emp-pond-max.tex}
 \input{capitulos/5_problemas_gerais/3_emp-induzido-max.tex}

@@ -50,7 +50,7 @@ com uma linha por trabalhador e uma coluna por tarefa. Escolher sempre a posiç�
             \draw[escolhida, shorten <=3mm, shorten >=3mm] (tC) -- node[custo] {5} (k3);
         \end{scope}
     \end{tikzpicture}
-    \fonte{Elaborado pelo autor. As arestas cinza são todas as atribuições possíveis entre um trabalhador e uma tarefa; as grossas formam a atribuição escolhida, com o custo de cada par.}
+    \fonte{Elaborado pelo autor. As arestas cinza são todas as atribuições possíveis entre um trabalhador e uma tarefa; as arestas em destaque formam a atribuição escolhida, com o custo de cada par.}
 \end{figure}
 
 O nome do problema vem da alocação de pessoal (\textit{personnel assignment problem}), e ele modela também, por exemplo, a escalação de uma equipe de revezamento de natação, a designação de locomotivas a trens e o escalonamento de tarefas em máquinas paralelas, além de aparecer como subproblema do caixeiro-viajante assimétrico e da atribuição quadrática (Seção~\ref{sec:delimitacao}) \cite{burkard}.
@@ -107,6 +107,7 @@ A seguir serão apresentados os principais algoritmos conhecidos com soluções 
 
 % \subsubsection{Método Húngaro}
 \subsubsection{Método Húngaro}
+\label{p:hungaro}
 
 O método Húngaro é um algoritmo eficiente para resolver o problema de atribuição em tempo polinomial. Ele foi desenvolvido por Harold Kuhn em 1955 e é baseado no trabalho de Dénes Kőnig e Jenő Egerváry sobre emparelhamentos em grafos bipartidos \cite{jungnickel}.
 

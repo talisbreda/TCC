@@ -84,6 +84,7 @@ Edmonds provou que uma flor pode ser contraída em um único vértice, com base 
 \end{quotation}
 
 \subsection{O algoritmo de Edmonds}
+\label{sec:edmonds_card}
 
 Baseando-se nas flores e no teorema da contração, \citeonline{lawler} descreve o algoritmo para encontrar o 
 emparelhamento máximo em grafos gerais da seguinte forma:
@@ -91,7 +92,7 @@ emparelhamento máximo em grafos gerais da seguinte forma:
 \begin{enumerate}
     \item \textbf{busca:} inicie uma busca (geralmente BFS) a partir dos vértices livres para encontrar um caminho aumentante, construindo uma Floresta de Árvores Alternantes. Na versão de \citeonline{jungnickel} (Algoritmo~\ref{alg:maxmatch}), a busca parte de um vértice livre $r$ de cada vez (linha~\ref{bl:root}) e cresce a árvore alternando uma aresta não emparelhada $\{x, y\}$ com a aresta emparelhada $\{y, mate(y)\}$ (linhas~\ref{bl:extend}--\ref{bl:grow});
     \item \textbf{detecção:} se a busca encontrar uma aresta que fecha um ciclo ímpar, uma \textbf{flor} foi identificada. Isso ocorre quando a aresta $\{x, y\}$ liga dois vértices de profundidade par da mesma árvore (linha~\ref{bl:odd}). O procedimento BLOSSOM (Algoritmo~\ref{alg:blossom_proc}) identifica o ciclo, subindo de $x$ e de $y$ até a raiz e tomando como base $w$ o ancestral comum mais profundo;
-    \item \textbf{contração:} contraia todos os vértices da \textbf{flor} em um único super-vértice e modifique o grafo temporariamente. O procedimento CONTRACT (Algoritmo~\ref{alg:contract}) cria o super-vértice $b = n + m$, que herda o pai, a profundidade e o parceiro da base, recebe a união das adjacências da flor e desativa os vértices originais;
+    \item \textbf{contração:} contraia todos os vértices da \textbf{flor} em um único super-vértice e modifique o grafo temporariamente. O procedimento CONTRACT (Algoritmo~\ref{alg:contract}) cria o super-vértice $b = n + m$, em que $n$ é o número de vértices do grafo original e $m$ é o número de flores já contraídas, contando a atual; assim, cada flor recebe um índice novo, maior que o de qualquer vértice original, que herda o pai, a profundidade e o parceiro da base, recebe a união das adjacências da flor e desativa os vértices originais;
     \item \textbf{recursão:} continue a busca no grafo contraído. Na versão de \citeonline{jungnickel}, isso é feito sem recursão explícita: o super-vértice entra na fila de busca (linha~\ref{bl:insb} do Algoritmo~\ref{alg:contract}) e passa a ser tratado como um vértice comum, podendo ele próprio fazer parte de novas flores;
     \item \textbf{expansão:} se um caminho aumentante for encontrado no grafo contraído passando pelo super-vértice, ``abra'' (expanda) a flor novamente para traduzir esse caminho para o grafo original. O caminho dentro da flor será roteado de forma a manter a alternância correta. É o primeiro laço do procedimento AUGMENT (Algoritmo~\ref{alg:augment_blossom}, linha~\ref{bl:expand}), que substitui cada super-vértice do caminho, do mais recente para o mais antigo, por um caminho alternante de comprimento par dentro da flor;
     \item \textbf{aumento:} use o caminho encontrado para aumentar o emparelhamento através da diferença simétrica (inversão das arestas). O AUGMENT é chamado quando a busca alcança um vértice livre $y$ (linha~\ref{bl:calla} do Algoritmo~\ref{alg:maxmatch}), e seu último laço (linha~\ref{bl:flip}) inverte as arestas ao longo do caminho.
@@ -259,14 +260,13 @@ A complexidade $O(V^3)$ do conjunto resulta da contagem de \citeonline{jungnicke
 O teorema de Tutte-Berge, apesar de não aparecer explicitamente na descrição do algoritmo, é fundamental para sua corretude, pois ele fornece um certificado de otimalidade. Por exemplo, suponha que a etapa de busca do algoritmo de Blossom não encontrou nenhum caminho aumentante. Como saber se o emparelhamento atual é máximo? Para isso, usa-se a fórmula de Tutte-Berge, enunciada por \citeonline{schrijver} da seguinte forma:
 
 \begin{equation}
-    \nu(G) = \frac{1}{2} \min_{U \subseteq V} (|V| + |U| - \mathrm{odd}(G - U))
+    \nu(G) = \frac{1}{2} \min_{U \subseteq V} (|V| + |U| - \mathrm{odd}(G - U)),
 \end{equation}
-
-Onde $v(G)$ é o tamanho do emparelhamento máximo, e $\mathrm{odd}(G - U)$ é o número de componentes conexos com número ímpar de vértices no grafo resultante após a remoção de $U$. Se o grafo possui um emparelhamento perfeito, o mínimo desta equação é $|V|/2$, o que ocorre se e somente se $odd(G-U) \le |U|$ para todo $U$.
+onde $\nu(G)$ é o tamanho do emparelhamento máximo, e $\mathrm{odd}(G - U)$ é o número de componentes conexos com número ímpar de vértices no grafo resultante após a remoção de $U$. Se o grafo possui um emparelhamento perfeito, o mínimo desta equação é $|V|/2$, o que ocorre se e somente se $odd(G-U) \le |U|$ para todo $U$.
 
 \subsection{Algoritmos aproximados}
 
-Alguns dos algoritmos aproximados que resolvem este problema são os mesmos vistos na seção \ref{sec:emp_card_max_bip}, como o método guloso simples e o algoritmo de Karp-Sipser, que também funcionam para grafos gerais e mantêm a garantia de metade da cardinalidade máxima, já que ambos produzem um emparelhamento maximal; a prova dessa garantia, que vale para grafos quaisquer, está no Problema~35-4 de \citeonline{cormen}. A análise de complexidade feita naquela seção não usa a bipartição, e os dois continuam lineares. A implementação do Karp-Sipser avaliada neste problema mantém os vértices de grau 1 em uma lista atualizada a cada remoção, como na análise daquela seção, e tem de fato custo $O(V + E)$, ao contrário da usada no caso bipartido. Além desses, existem outros métodos que podem ser utilizados neste problema.
+Alguns dos algoritmos aproximados que resolvem este problema são os mesmos vistos na Seção~\ref{sec:emp_card_max_bip}, como o método guloso simples e o algoritmo de Karp-Sipser, que também funcionam para grafos gerais e mantêm a garantia de metade da cardinalidade máxima, já que ambos produzem um emparelhamento maximal; a prova dessa garantia, que vale para grafos quaisquer, está no Problema~35-4 de \citeonline{cormen}. A análise de complexidade feita naquela seção não usa a bipartição, e os dois continuam lineares. A implementação do Karp-Sipser avaliada neste problema mantém os vértices de grau 1 em uma lista atualizada a cada remoção, como na análise daquela seção, e tem de fato custo $O(V + E)$, ao contrário da usada no caso bipartido. Além desses, existem outros métodos que podem ser utilizados neste problema.
 
 % \subsubsection{Busca local com caminhos curtos}
 

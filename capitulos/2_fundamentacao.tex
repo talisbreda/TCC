@@ -50,7 +50,7 @@ Grafos ponderados podem ser representados por matrizes de adjacência de valor r
 % ---------------------------------------------------------------------------------------------------------------------------------
 \subsection{Grafo bipartido}
 
-Um grafo bipartido é um grafo não direcionado que pode ser facilmente colorido com apenas duas cores \cite{manber}.
+Um grafo bipartido é um grafo não direcionado que pode ser propriamente colorido com apenas duas cores \cite{manber}.
 
 Formalmente, um grafo é chamado \textbf{grafo bipartido} se o seu conjunto de vértices puder ser
 particionado em dois subconjuntos disjuntos $U$ e $V$, chamados \textbf{partes} (ou classes de cor), de modo que
@@ -70,6 +70,7 @@ Observações:
 
 
 \section{Busca em grafos}
+\label{sec:busca}
 
 A busca em grafos consiste em seguir as arestas do grafo para visitar os vértices, permitindo descobrir a estrutura da rede e propriedades de conectividade \cite{cormen}. Neste trabalho, a busca em largura e a busca em profundidade são as sub-rotinas com que os algoritmos de emparelhamento procuram caminhos aumentantes: o algoritmo de caminhos aumentantes (Algoritmo~\ref{alg:mcbm_augmenting}), o de Edmonds-Karp (Algoritmo~\ref{alg:edmonds_karp}), o de Hopcroft-Karp (Algoritmos~\ref{alg:hopcroft_karp} e~\ref{alg:hopcroft_karp_busca}) e o Blossom (Algoritmo~\ref{alg:maxmatch}).
 
@@ -83,10 +84,11 @@ A \textbf{busca em largura}, ou \textit{Breadth-First Search} (BFS), explora o g
 
 \subsection{Busca em profundidade}
 
-A \textbf{busca em profundidade}, ou \textit{Depth-First Search} (DFS), explora a cada passo as arestas do vértice descoberto mais recentemente que ainda tenha arestas inexploradas: aprofunda-se no grafo tanto quanto possível e, quando não há mais para onde ir, retrocede (\textit{backtracking}) para explorar outros caminhos \cite{manber}. Pode ser implementada de forma recursiva ou com uma pilha (LIFO). É a estratégia do algoritmo de caminhos aumentantes e da segunda fase do Hopcroft-Karp, que seguem um caminho até o fim antes de tentar outro. Assim como a BFS, tem complexidade $\Theta(V+E)$ com listas de adjacência \cite{cormen}.
+A \textbf{busca em profundidade}, ou \textit{Depth-First Search} (DFS), explora a cada passo as arestas do vértice descoberto mais recentemente que ainda tenha arestas inexploradas: aprofunda-se no grafo tanto quanto possível e, quando não há mais para onde ir, retrocede (\textit{backtracking}) para explorar outros caminhos \cite{manber}. Pode ser implementada de forma recursiva ou com uma pilha (LIFO). É a estratégia do algoritmo de caminhos aumentantes e da segunda fase do Hopcroft-Karp, que seguem um caminho até o fim antes de tentar outro. Assim como a BFS, a DFS tem complexidade $\Theta(V+E)$ com listas de adjacência \cite{cormen}.
 
 
 \section{Caminhos mais curtos}
+\label{sec:caminhos_curtos}
 
 O problema de encontrar o caminho mais curto entre dois vértices em um grafo é um dos problemas de otimização combinatória mais estudados, servindo como sub-rotina para diversas aplicações, incluindo roteamento de redes e algoritmos de fluxo. Neste trabalho, os caminhos mais curtos aparecem na solução do problema de atribuição por fluxo de custo mínimo: o algoritmo de caminhos mínimos sucessivos (Algoritmo~\ref{alg:optflow}) busca, a cada iteração, um caminho de custo mínimo na rede residual, com o algoritmo de Dijkstra sobre custos reduzidos (Algoritmo~\ref{alg:optflow_dijkstra}) ou com o de Bellman-Ford, quando há custos negativos. O algoritmo de Dijkstra é também a base do procedimento de caminhos aumentantes do problema de atribuição gargalo (Algoritmo~\ref{alg:dijkstra}).
 
@@ -184,8 +186,9 @@ O Algoritmo~\ref{alg:bellman_ford} funciona da seguinte forma \cite{cormen}:
 % Apresentar antes de entrar em emparelhamento
 
 \section{Redes de fluxo em grafos}
+\label{sec:fluxo}
 
-A teoria dos fluxos em redes modela o transporte de recursos através de uma rede. Esta seção define os conceitos preliminares e apresenta os teoremas centrais que sustentam os algoritmos utilizados neste trabalho. Neste trabalho, as redes de fluxo fundamentam duas reduções: a do emparelhamento bipartido de cardinalidade máxima a um problema de fluxo máximo, resolvido pelo algoritmo de Edmonds-Karp (Algoritmo~\ref{alg:edmonds_karp}), e a do problema de atribuição a um problema de fluxo de custo mínimo (Seção~\ref{p:reduction_to_minimal_flow}).
+A teoria dos fluxos em redes modela o transporte de recursos através de uma rede. Esta seção define os conceitos preliminares e apresenta os teoremas centrais que sustentam os algoritmos utilizados neste trabalho. Nele, as redes de fluxo fundamentam duas reduções: a do emparelhamento bipartido de cardinalidade máxima a um problema de fluxo máximo, resolvido pelo algoritmo de Edmonds-Karp (Algoritmo~\ref{alg:edmonds_karp}), e a do problema de atribuição a um problema de fluxo de custo mínimo (Seção~\ref{p:reduction_to_minimal_flow}).
 
 \subsection{Definições básicas}
 
@@ -238,7 +241,7 @@ A maioria dos algoritmos de resolução de problemas de fluxo máximo se baseia 
         \end{cases}
 \end{equation}
 
-O primeiro caso indica quanto fluxo ainda cabe na aresta original; o segundo cria uma aresta reversa, que permite cancelar fluxo já enviado. Apenas os pares com $c_f(u,v) > 0$ fazem parte da rede residual $G_f$; em particular, uma aresta cujo fluxo é igual à sua capacidade não é incluída em $G_f$.
+O primeiro caso indica quanto fluxo ainda cabe na aresta original; o segundo cria uma aresta reversa, que permite cancelar o fluxo já enviado. Apenas os pares $(u,v)$ com $c_f(u,v) > 0$ fazem parte da rede residual $G_f$; em particular, uma aresta cujo fluxo é igual à sua capacidade não é incluída em $G_f$.
 
 \subsubsection{Caminhos aumentantes em redes de fluxo}
 \label{p:ford_fulkerson}
@@ -279,7 +282,7 @@ O Algoritmo~\ref{alg:ford_fulkerson} funciona da seguinte forma \cite{cormen}:
     \item \textbf{inicialização (linhas~\ref{ff:init}--\ref{ff:zero}):} o fluxo começa nulo em todos os arcos, o que satisfaz trivialmente a restrição de capacidade e a conservação de fluxo;
     \item \textbf{busca de caminho aumentante (linha~\ref{ff:loop}):} enquanto houver um caminho $p$ de $s$ a $t$ na rede residual $G_f$, o fluxo atual não é máximo. O método não especifica como o caminho é encontrado; qualquer busca, como BFS ou DFS, serve;
     \item \textbf{capacidade residual do caminho (linha~\ref{ff:cf}):} $c_f(p)$ é a menor capacidade residual entre os arcos de $p$, ou seja, o máximo de fluxo que se pode enviar por $p$ sem violar nenhuma capacidade;
-    \item \textbf{aumento (linhas~\ref{ff:path}--\ref{ff:dec}):} para cada arco de $p$, se ele pertence à rede original (linha~\ref{ff:fwd}), o fluxo nele aumenta em $c_f(p)$ (linha~\ref{ff:inc}); caso contrário, ele é um arco reverso da rede residual, e enviar fluxo por ele equivale a cancelar fluxo do arco original $(v,u)$ (linha~\ref{ff:dec}). Em ambos os casos, o valor $|f|$ do fluxo aumenta em $c_f(p)$;
+    \item \textbf{aumento (linhas~\ref{ff:path}--\ref{ff:dec}):} para cada arco de $p$, se ele pertence à rede original (linha~\ref{ff:fwd}), o fluxo nele aumenta em $c_f(p)$ (linha~\ref{ff:inc}); caso contrário, ele é um arco reverso da rede residual, e enviar fluxo por ele equivale a cancelar fluxo do arco original $(v,u)$ (linha~\ref{ff:dec}). Essa distinção só é possível porque se supõe, como em \citeonline{cormen}, que a rede não tem arcos antiparalelos: se $(u,v) \in E$, então $(v,u) \notin E$. Em ambos os casos, o valor $|f|$ do fluxo aumenta em $c_f(p)$;
     \item \textbf{complexidade:} com capacidades inteiras, cada iteração aumenta $|f|$ em pelo menos uma unidade, de modo que há no máximo $|f^*|$ iterações, em que $f^*$ é o fluxo máximo. Cada iteração encontra o caminho e atualiza o fluxo em $O(E)$, o que resulta em $O(E \cdot |f^*|)$. Quando o caminho é sempre o mais curto em número de arcos, encontrado por BFS, obtém-se o algoritmo de Edmonds-Karp (Algoritmo~\ref{alg:edmonds_karp}), com complexidade $O(VE^2)$, independente das capacidades.
 \end{alineas}
 
@@ -287,7 +290,7 @@ O Algoritmo~\ref{alg:ford_fulkerson} funciona da seguinte forma \cite{cormen}:
 
 Uma outra variação dos problemas em redes de fluxo em grafos é o problema do fluxo de custo mínimo. Essa variação considera, além das capacidades disponíveis, uma dimensão econômica. Seja $G=(V, E)$ uma rede direcionada onde cada aresta $(u,v)$ possui uma capacidade $c(u,v)$ e um custo unitário $w(u,v)$. O objetivo é transmitir uma quantidade de fluxo pré-determinada $F$ da fonte $s$ ao sorvedouro $t$ com o menor custo total possível.
 
-A formulação linear do problema, em sua forma geral com ofertas e demandas $b(v)$ nos vértices, é dada por \citeonline{ahuja}; aqui se usa o caso particular $b(s) = F$, $b(t) = -F$ e $b(v) = 0$ para os demais vértices. O primeiro objetivo é minimizar o custo total do fluxo, que segue a fórmula:
+A formulação linear do problema, em sua forma geral com ofertas e demandas $b(v)$ nos vértices, é dada por \citeonline{ahuja}; aqui se usa o caso particular $b(s) = F$, $b(t) = -F$ e $b(v) = 0$ para os demais vértices. Pela convenção dessa formulação, $b(v) > 0$ indica um vértice que oferta fluxo à rede e $b(v) < 0$ um vértice que o consome; o sinal negativo de $b(t)$ diz, portanto, que o sorvedouro absorve as $F$ unidades enviadas pela fonte, e a soma de todos os $b(v)$ é zero. O primeiro objetivo é minimizar o custo total do fluxo, que segue a fórmula:
 
 \begin{equation}
     \text{Minimizar o custo do fluxo:}\quad z(f) = \sum_{(u,v)\in E} w(u,v) \cdot f(u,v)
@@ -322,7 +325,7 @@ Este teorema é a base dos algoritmos de \textbf{cancelamento de ciclos} (\texti
 
 Embora o cancelamento de ciclos seja teoricamente sólido, a detecção de ciclos negativos (via Bellman-Ford) pode ser computacionalmente custosa. Para permitir o uso de algoritmos mais eficientes como o de Dijkstra, a literatura introduz o conceito de \textbf{potenciais de vértices}, baseando-se na teoria de dualidade da programação linear (Seção~\ref{sec:pl}): os potenciais são as variáveis duais associadas aos vértices.
 
-A ideia é manter um \textbf{potencial} para cada vértice $v$ do grafo, chamado de $h(v)$, com valor inicial 0. Define-se o \textbf{custo reduzido} de uma aresta $(u,v)$ como $\bar{w}(u,v) = w(u,v) + h(u) - h(v)$. Se os potenciais forem escolhidos de forma adequada, todos os custos reduzidos podem ser garantidos como não-negativos, permitindo o uso do algoritmo de Dijkstra. Além disso, é garantido que os caminhos de custo mínimo no grafo original e no grafo com custos reduzidos são os mesmos. \cite{jungnickel}.
+A ideia é manter um \textbf{potencial} para cada vértice $v$ do grafo, denotado por $h(v)$, com valor inicial 0. Define-se o \textbf{custo reduzido} de uma aresta $(u,v)$ como $\bar{w}(u,v) = w(u,v) + h(u) - h(v)$. Se os potenciais forem escolhidos de forma adequada, todos os custos reduzidos podem ser garantidos como não-negativos, permitindo o uso do algoritmo de Dijkstra. Além disso, é garantido que os caminhos de custo mínimo no grafo original e no grafo com custos reduzidos são os mesmos. \cite{jungnickel}.
 
 O conceito de potenciais e de custo reduzido será utilizado em algoritmos como o de caminhos sucessivos para resolução do problema de atribuição na seção \ref{p:reduction_to_minimal_flow}.
 
@@ -338,7 +341,7 @@ nenhum par de arestas em $M$ compartilha um vértice comum \cite{kleinberg}. Em 
 
 Um vértice é chamado \textbf{coberto} (\textit{matched}) se for incidente a uma aresta em $M$; caso contrário, é \textbf{descoberto} (\textit{unmatched} ou \textit{exposed}) \cite{cormen}. Um \textbf{emparelhamento perfeito} é um emparelhamento em que todos os vértices do grafo estão cobertos \cite{kleinberg}.
 
-O \textbf{problema de emparelhamento ponderado} (\textit{weighted matching problem}) envolve encontrar um emparelhamento para o qual a soma dos pesos das arestas é máxima. Em um grafo ponderado $G=(V,E,w)$, busca-se um $M\subseteq E$ que maximize $w(M)$ \cite{matching_gpus_sc24}.
+O \textbf{problema de emparelhamento ponderado} (\textit{weighted matching problem}) envolve encontrar um emparelhamento para o qual a soma dos pesos das arestas é máxima. Em um grafo ponderado $G=(V,E,w)$, busca-se um $M\subseteq E$ que maximize o \textbf{peso do emparelhamento}, definido como a soma dos pesos das suas arestas, $w(M) = \sum_{e \in M} w(e)$ \cite{matching_gpus_sc24}.
 
 \subsection{Caminhos alternantes e aumentantes}
 \label{sec:caminhos_alternantes}

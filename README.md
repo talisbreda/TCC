@@ -9,6 +9,7 @@ apresentados nela.
 | Diretorio | Conteudo |
 |---|---|
 | `main.tex`, `capitulos/`, `pre_textual/`, `pos_textual/` | Monografia em LaTeX |
+| `artigo/` | Artigo sobre o trabalho no formato SBC, incluido como Apendice A da monografia |
 | `repository/` | Codigo-fonte **externo** dos algoritmos, um subdiretorio por problema. Nao e modificado |
 | `src/` | *Wrappers* que adaptam o codigo de `repository/` a uma interface padrao por problema, e os benchmarks comparativos |
 | `specs/` | Artefatos de especificacao do trabalho (contexto, discovery, specs e plano) |
@@ -59,8 +60,9 @@ imprime duas tabelas: tempos de execucao e qualidade da solucao encontrada.
 > `benchaplin` nas matrizes densas aleatorias: numa celula ele pode levar minutos
 > onde os demais levam milissegundos. O harness aplica um timeout por celula
 > (SIGALRM, em Linux), entao a suite conclui mesmo assim -- a celula estourada e
-> marcada como `timeout`. O `benchaplin` tambem e NAO-DETERMINISTICO entre
-> processos (ver `results/ambiente.md`); fixe `PYTHONHASHSEED` para reproduzir.
+> marcada como `timeout`. O codigo do `benchaplin` e deterministico, mas o seu
+> erro depende da ordem de iteracao de uma colecao, que o Python sorteia a cada
+> processo (ver `results/ambiente.md`); fixe `PYTHONHASHSEED` para reproduzir.
 
 Como a saida e redirecionada para arquivo o Python usa buffer de bloco, e o
 progresso so aparece em lotes. Use `python -u` para acompanhar em tempo real.
@@ -90,8 +92,8 @@ wrappers do projeto; `scipy` e `igraph` tem nucleo compilado em C e servem como
 referencia de implementacao consolidada, nao como concorrentes diretos em tempo
 de execucao.
 
-**Bugs conhecidos.** Dois wrappers do problema de atribuicao falham em
-condicoes especificas, por defeito dos repositorios de origem. As falhas sao
+**Erros conhecidos.** Dois wrappers do problema de atribuicao falham em
+condicoes especificas, por erros dos repositorios de origem. As falhas sao
 capturadas e exibidas na tabela em vez de interromper a execucao:
 
 - `BugAttr` — `hungarian-algorithm-benchaplin`: em matrizes densas aleatorias
@@ -102,8 +104,11 @@ capturadas e exibidas na tabela em vez de interromper a execucao:
 
 Ambos estao documentados no cabecalho dos respectivos wrappers em `src/`.
 
-## Compilacao da monografia
+## Compilacao da monografia e do artigo
+
+O artigo e incluido na monografia como apendice, entao deve ser compilado antes:
 
 ```bash
+(cd artigo && pdflatex artigo.tex && bibtex artigo && pdflatex artigo.tex && pdflatex artigo.tex)
 pdflatex main.tex && bibtex main && pdflatex main.tex && pdflatex main.tex
 ```

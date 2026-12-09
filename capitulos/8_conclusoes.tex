@@ -6,7 +6,7 @@
 \chapter{Conclusões e trabalhos futuros}
 \label{cap:conclusoes}
 
-Este trabalho levantou os principais problemas de emparelhamento em grafos e seus métodos de solução, exatos, aproximados e heurísticos, e os comparou experimentalmente em um único ambiente de testes, com as mesmas instâncias, o mesmo protocolo de medição e os mesmos critérios para todos. Este capítulo retoma os objetivos, resume os principais resultados e as dificuldades encontradas e aponta os trabalhos futuros.
+Este trabalho levantou os principais problemas de emparelhamento em grafos e seus métodos de solução, exatos, aproximados e heurísticos, e os comparou experimentalmente em um único ambiente de testes, com as mesmas instâncias, o mesmo protocolo de medição e os mesmos critérios para todos. Este capítulo retoma os objetivos, resume os principais resultados e as dificuldades encontradas, organiza os conteúdos em um mapa com um roteiro de estudo e aponta os trabalhos futuros.
 
 % ---------------------------------------------------------------------------
 \section{Objetivos alcançados}
@@ -20,17 +20,17 @@ O terceiro objetivo, implementar os algoritmos selecionados, resultou nas implem
 
 O quarto objetivo, criar um ambiente de testes unificado e nele comparar os algoritmos, foi cumprido nos Capítulos~\ref{cap:metodologia} e~\ref{cap:resultados}: o ambiente mantém intacto o código de terceiros (Seção~\ref{sec:arquitetura}), gera famílias de instâncias determinísticas (Seção~\ref{sec:geradores}) e aplica o mesmo protocolo de medição a todos os algoritmos (Seção~\ref{sec:protocolo}), comparando-os quanto ao tempo de execução, ao crescimento frente à complexidade assintótica (Seção~\ref{sec:crescimento}) e à qualidade das soluções.
 
-O quinto objetivo, organizar os resultados de forma acessível, foi atendido pelas tabelas-resumo de cada problema, pela padronização das tabelas de resultados (Seção~\ref{sec:leitura_tabelas}) e pela publicação do código, dos geradores e dos dados brutos no repositório do trabalho.
+O quinto objetivo, organizar os resultados de forma acessível, foi atendido pelas tabelas-resumo de cada problema, pela padronização das tabelas de resultados (Seção~\ref{sec:leitura_tabelas}) e pela publicação do código, dos geradores e dos dados brutos no repositório do trabalho (Apêndice~\ref{ap:codigo}). O Apêndice~\ref{ap:artigo} traz o artigo sobre o trabalho.
 
 % ---------------------------------------------------------------------------
 \section{Principais resultados}
 \label{sec:principais_resultados}
 
-Os resultados do Capítulo~\ref{cap:resultados} permitem quatro conclusões principais. A primeira é que \textbf{a implementação pesa tanto quanto o algoritmo}. As quatro implementações do método Húngaro, todas do mesmo algoritmo e com a mesma complexidade, chegam a diferir em mais de setenta vezes no tempo (Seção~\ref{sec:res_assignment}), e duas delas apresentam defeitos (Seção~\ref{sec:defeitos}). Em grafos gerais, a implementação avaliada do algoritmo de Edmonds para cardinalidade é cerca de 1\,300 vezes mais lenta que a do NetworkX no grafo denso, enquanto a implementação de van Rantwijk é de duas a três vezes mais rápida que a rotina do NetworkX derivada dela (Seção~\ref{sec:res_general}). A complexidade assintótica, portanto, não basta para escolher um método: a qualidade da implementação disponível faz parte da escolha.
+Os resultados do Capítulo~\ref{cap:resultados} permitem quatro conclusões principais. A primeira é que \textbf{a implementação pesa tanto quanto o algoritmo}. As quatro implementações do método Húngaro, todas do mesmo algoritmo e com a mesma complexidade, chegam a diferir em mais de setenta vezes no tempo (Seção~\ref{sec:res_assignment}), e duas delas apresentam erros (Seção~\ref{sec:defeitos}). Em grafos gerais, a implementação avaliada do algoritmo de Edmonds para cardinalidade é cerca de 1\,300 vezes mais lenta que a do NetworkX no grafo denso, enquanto a implementação de van Rantwijk é de duas a três vezes mais rápida que a rotina do NetworkX derivada dela (Seção~\ref{sec:res_general}). A complexidade assintótica, portanto, não basta para escolher um método: a qualidade da implementação disponível faz parte da escolha.
 
-A segunda conclusão é que \textbf{a estrutura da instância pode mudar a ordem entre os algoritmos}. Na atribuição gargalo, o método de caminhos aumentantes é o mais rápido nas matrizes densa e estruturada, mas o de \textit{threshold} o supera na matriz com poucos valores distintos (Seção~\ref{sec:res_bottleneck}). No casamento estável, o perfil correlacionado leva ao pior caso do algoritmo de Gale-Shapley, com $n(n+1)/2$ propostas, contra apenas $n$ no perfil cíclico, e só nele a complexidade cúbica da implementação de Lattas se manifesta (Seção~\ref{sec:res_stable}). Na atribuição linear, os defeitos das implementações públicas aparecem apenas na matriz aleatória. Uma avaliação com uma única instância representativa teria ocultado essas diferenças, o que justifica o uso de várias famílias de instâncias por problema.
+A segunda conclusão é que \textbf{a estrutura da instância pode mudar a ordem entre os algoritmos}. Na atribuição gargalo, o método de caminhos aumentantes é o mais rápido nas matrizes densa e estruturada, mas o de \textit{threshold} o supera na matriz com poucos valores distintos (Seção~\ref{sec:res_bottleneck}). No casamento estável, o perfil correlacionado leva ao pior caso do algoritmo de Gale-Shapley, com $n(n+1)/2$ propostas, contra apenas $n$ no perfil cíclico, e só nele a complexidade cúbica da implementação de Lattas se manifesta (Seção~\ref{sec:res_stable}). Na atribuição linear, os erros das implementações públicas aparecem apenas na matriz aleatória. Uma avaliação com uma única instância representativa teria ocultado essas diferenças, o que justifica o uso de várias famílias de instâncias por problema.
 
-A terceira conclusão é que \textbf{o valor dos métodos aproximados e heurísticos depende do problema}. Nas famílias aleatórias e estruturadas, os métodos com garantia de aproximação ficaram muito acima dela: na cardinalidade máxima em grafos bipartidos, o algoritmo de Karp-Sipser encontra o ótimo em todas as instâncias esparsas, e o método guloso obtém entre 85 e 98\% do ótimo, sendo de cinquenta a cem vezes mais rápido (Seção~\ref{sec:res_mcm}); na cardinalidade máxima em grafos gerais, o Karp-Sipser também chega ao ótimo a partir de $n = 30$ nos dois grafos; no peso máximo, o guloso ordenado entrega entre 87 e 96\% do ótimo e o Path Growing entre 78 e 95\%, diante de uma garantia de metade. Essa margem, porém, é das instâncias, e não dos métodos: em famílias construídas contra cada um, todos caem para metade do ótimo, exceto o Karp-Sipser bipartido, que cai para três quartos no pior caso encontrado (Seção~\ref{sec:res_adversarial}). Já as heurísticas sem garantia ficam longe do ótimo na matriz aleatória: a gulosa ordenada da atribuição linear chega a 2{,}2 vezes o custo ótimo, e as heurísticas gulosas da atribuição gargalo chegam a ficar doze vezes acima dele. No emparelhamento induzido máximo, que é NP-difícil, a heurística de grau mínimo alcança ou quase alcança o ótimo onde o exato foi executado (Seção~\ref{sec:res_mim}).
+A terceira conclusão é que \textbf{o valor dos métodos aproximados e heurísticos depende do problema}. Nas famílias aleatórias e estruturadas, os métodos com garantia de aproximação ficaram próximos do ótimo, bem acima da garantia: na cardinalidade máxima em grafos bipartidos, o algoritmo de Karp-Sipser encontra o ótimo em todas as instâncias esparsas, e o método guloso obtém entre 85\% e 98\% do ótimo, sendo de cinquenta a cem vezes mais rápido (Seção~\ref{sec:res_mcm}); na cardinalidade máxima em grafos gerais, o Karp-Sipser também chega ao ótimo a partir de $n = 30$ nos dois grafos; no peso máximo, o guloso ordenado entrega entre 87\% e 96\% do ótimo e o Path Growing entre 78\% e 95\%, diante de uma garantia de metade. Essa margem, porém, é das instâncias, e não dos métodos: em famílias construídas contra cada um, todos caem para metade do ótimo, exceto o Karp-Sipser bipartido, que cai para três quartos no pior caso encontrado (Seção~\ref{sec:res_adversarial}). Já as heurísticas sem garantia ficam longe do ótimo na matriz aleatória: a gulosa ordenada da atribuição linear chega a 2{,}2 vezes o custo ótimo, e as heurísticas gulosas da atribuição gargalo chegam a ficar doze vezes acima dele. No emparelhamento induzido máximo, que é NP-difícil, a heurística de grau mínimo alcança ou quase alcança o ótimo onde o exato foi executado (Seção~\ref{sec:res_mim}).
 
 A quarta conclusão é que \textbf{o crescimento medido é, em geral, coerente com a teoria}, e as exceções são informativas (Seção~\ref{sec:crescimento}). O expoente empírico costuma ficar abaixo do previsto pela complexidade de pior caso, que raramente se materializa nas instâncias avaliadas, e a linguagem altera a constante, mas não a inclinação, o que torna o expoente uma métrica comparável entre implementações interpretadas e compiladas. Quando o expoente supera o teórico, como na variante orientada a objetos do Gale-Shapley, que mede 3{,}28 diante de um algoritmo quadrático, ele revela um sobrecusto de implementação que o tempo absoluto, sozinho, não deixaria claro.
 
@@ -38,9 +38,80 @@ A quarta conclusão é que \textbf{o crescimento medido é, em geral, coerente c
 \section{Dificuldades encontradas}
 \label{sec:dificuldades}
 
-A principal dificuldade veio das próprias implementações públicas. Duas das quatro implementações do método Húngaro apresentaram defeitos (Seção~\ref{sec:defeitos}), e o da implementação \texttt{benchaplin} era não determinístico: sobre a mesma entrada, ela ora acertava, ora falhava, ora não terminava, o que exigiu ajustes no protocolo de medição para tornar as execuções reprodutíveis (Seções~\ref{sec:protocolo} e~\ref{sec:ambiente}). Os defeitos foram reportados, e não corrigidos, pelos motivos da Seção~\ref{sec:defeitos}.
+A principal dificuldade veio das próprias implementações públicas. Duas das quatro implementações do método Húngaro apresentaram erros (Seção~\ref{sec:defeitos}), e o da implementação \texttt{benchaplin} dependia da ordem de iteração que a linguagem sorteia a cada processo: sobre a mesma entrada, ela ora acertava, ora falhava, ora não terminava, o que exigiu ajustes no protocolo de medição para tornar as execuções reprodutíveis (Seções~\ref{sec:protocolo} e~\ref{sec:ambiente}). Os erros foram reportados, e não corrigidos, pelos motivos da Seção~\ref{sec:defeitos}.
 
 A segunda dificuldade foi comparar implementações em linguagens diferentes. Parte dos algoritmos só tinha implementação pública confiável em Python, e as bibliotecas de referência têm núcleo compilado; há ainda casos intermediários, como laços em Python sobre vetores da biblioteca NumPy. A solução foi tabelar o tempo apenas das implementações interpretadas, classificar os casos intermediários como interpretados e comparar as duas linguagens apenas pelo expoente empírico (Seção~\ref{sec:criterios}).
+
+% ---------------------------------------------------------------------------
+\section{Mapa dos problemas e roteiro de estudo}
+\label{sec:mapa}
+
+Quem estuda emparelhamento e fluxo pela primeira vez encontra muitos problemas e algoritmos, que dependem uns dos outros de formas pouco evidentes. A Figura~\ref{fig:mapa} organiza os problemas e algoritmos deste trabalho em um mapa: as colunas separam os fundamentos, os problemas em grafos bipartidos e os problemas em grafos gerais, e cada seta indica que o conteúdo de origem é pré-requisito do conteúdo de destino.
+
+\begin{figure}[htbp]
+    \centering
+    \caption{Mapa de pré-requisitos entre os conteúdos do trabalho}
+    \label{fig:mapa}
+    \begin{tikzpicture}[
+        x=1cm, y=1cm,
+        no/.style={draw, rounded corners=2pt, align=center, font=\scriptsize, text width=4.3cm, minimum height=0.85cm, inner sep=2pt, execute at begin node={\hyphenpenalty=10000\exhyphenpenalty=10000}},
+        cab/.style={font=\footnotesize\bfseries, align=center},
+        seta/.style={-{Stealth[length=1.8mm]}, semithick, gray!70!black},
+    ]
+        \node[cab] at (0, 1.1) {Fundamentos};
+        \node[cab] at (5.4, 1.1) {Grafos bipartidos};
+        \node[cab] at (10.8, 1.1) {Grafos gerais};
+
+        \node[no] (busca) at (0, 0)    {Busca em largura e em profundidade (Seção~\ref{sec:busca})};
+        \node[no] (berge) at (0, -1.4) {Emparelhamentos e caminhos aumentantes (Seção~\ref{sec:caminhos_alternantes})};
+        \node[no] (fluxo) at (0, -2.8) {Fluxo máximo (Seção~\ref{sec:fluxo})};
+        \node[no] (cmin)  at (0, -4.2) {Caminhos mínimos e potenciais (Seções~\ref{sec:caminhos_curtos} e~\ref{p:potenciais_fluxo})};
+        \node[no] (pl)    at (0, -5.6) {Programação linear e dualidade (Seção~\ref{sec:pl})};
+
+        \node[no] (kuhn)  at (5.4, 0)    {Algoritmo de Kuhn (Seção~\ref{p:kuhn})};
+        \node[no] (ek)    at (5.4, -1.4) {Edmonds-Karp e Dinic (Seções~\ref{p:edmonds-karp} e~\ref{p:dinic})};
+        \node[no] (hk)    at (5.4, -2.8) {Hopcroft-Karp (Seção~\ref{p:hopcroft_karp})};
+        \node[no] (hung)  at (5.4, -4.2) {Método Húngaro e Jonker-Volgenant (Seção~\ref{sec:assignment_problem})};
+        \node[no] (garg)  at (5.4, -5.6) {Atribuição gargalo (Seção~\ref{sec:gargalo})};
+        \node[no] (gul)   at (5.4, -7.0) {Guloso simples e Karp-Sipser (Seção~\ref{sec:h_emp_card_max_bip})};
+        \node[no] (gs)    at (5.4, -8.4) {Gale-Shapley (Seção~\ref{sec:emp_estavel})};
+
+        \node[no] (edm)   at (10.8, 0)    {Edmonds: flores (Seção~\ref{sec:edmonds_card})};
+        \node[no] (edmp)  at (10.8, -5.6) {Edmonds ponderado (Seção~\ref{sec:emp_pond_max})};
+        \node[no] (pg)    at (10.8, -7.0) {Path Growing e guloso ordenado (Seções~\ref{p:h_path_growing_card} e~\ref{sec:emp_pond_max_aprox})};
+        \node[no] (mim)   at (10.8, -8.4) {Emparelhamento induzido máximo (Seção~\ref{sec:mim})};
+
+        \draw[seta] (busca) -- (kuhn);
+        \draw[seta] (berge) -- (kuhn);
+        \draw[seta] (berge.east) -- ++(0.3,0) |- (gul.west);
+        \draw[seta] (berge.east) -- ++(0.3,0) |- (gs.west);
+        \draw[seta] (fluxo) -- (ek);
+        \draw[seta] (kuhn) -- (ek);
+        \draw[seta] (ek) -- (hk);
+        \draw[seta] (cmin) -- (hung);
+        \draw[seta] (pl) -- (hung);
+        \draw[seta] (hung) -- (garg);
+        \draw[seta] (kuhn) -- (edm);
+        \draw[seta] (edm) -- (edmp);
+        \draw[seta] (pl.south east) .. controls (3.4,-6.45) and (7.8,-6.45) .. (edmp.south west);
+        \draw[seta] (gul) -- (pg);
+        \draw[seta] (gul) -- (mim);
+    \end{tikzpicture}
+    \fonte{Elaborado pelo autor.}
+\end{figure}
+
+O mapa sugere o seguinte roteiro de estudo, do conteúdo mais elementar ao mais avançado:
+
+\begin{alineas}
+    \item \textbf{fundamentos:} as buscas em largura e em profundidade e a definição de emparelhamento, com o lema de Berge (Seções~\ref{sec:busca} e~\ref{sec:caminhos_alternantes}), bastam para os primeiros algoritmos;
+    \item \textbf{cardinalidade máxima em grafos bipartidos:} o algoritmo de Kuhn é a aplicação direta do lema de Berge e o melhor ponto de partida. Em seguida vêm a redução a fluxo máximo, com Edmonds-Karp e Dinic, e o Hopcroft-Karp, que é o algoritmo de Dinic especializado para essa rede (Seção~\ref{sec:emp_card_max_bip});
+    \item \textbf{métodos aproximados simples:} o guloso simples e o Karp-Sipser exigem apenas a definição de emparelhamento maximal e mostram, por contraste, o que os métodos exatos garantem a mais;
+    \item \textbf{emparelhamento estável:} o algoritmo de Gale-Shapley é independente dos demais e pode ser estudado a qualquer momento depois dos fundamentos;
+    \item \textbf{atribuição:} o método Húngaro e o Jonker-Volgenant exigem caminhos mínimos, potenciais e, para entender por que funcionam, a dualidade da programação linear (Seções~\ref{sec:pl} e~\ref{sec:assignment_problem}); a atribuição gargalo vem depois, pois combina essas ideias com a busca por limiar;
+    \item \textbf{cardinalidade máxima em grafos gerais:} o algoritmo de Edmonds estende o de Kuhn com a contração de flores, e é o primeiro ponto em que a ausência de bipartição muda o algoritmo (Seção~\ref{sec:emp_card_max_geral});
+    \item \textbf{peso máximo em grafos gerais:} o algoritmo de Edmonds ponderado reúne as flores e a dualidade, e é o conteúdo mais difícil do trabalho; o Path Growing e o guloso ordenado oferecem, antes dele, uma solução aproximada simples (Seção~\ref{sec:emp_pond_max});
+    \item \textbf{emparelhamento induzido máximo:} por ser NP-difícil, muda o foco da busca por algoritmos polinomiais para reduções e heurísticas, e fecha o roteiro (Seção~\ref{sec:mim}).
+\end{alineas}
 
 % ---------------------------------------------------------------------------
 \section{Trabalhos futuros}
@@ -50,10 +121,12 @@ Algumas extensões ficaram fora do escopo deste trabalho, por limitação de tem
 
 \begin{alineas}
     \item \textbf{algoritmos descritos e não implementados:} parte dos métodos apresentados nos capítulos de problemas não foi incorporada ao ambiente de testes: o algoritmo de Dinic, para cardinalidade máxima em grafos bipartidos; a variante de caminhos mínimos sucessivos com Dijkstra e potenciais, para a atribuição linear; o método dual, para a atribuição gargalo; o algoritmo de Micali e Vazirani, para cardinalidade máxima em grafos gerais; e a versão otimizada do algoritmo de Edmonds ponderado \cite{galil_micali_gabow}. Como o ambiente já define a interface padrão e o protocolo de cada problema, incluí-los exige apenas um novo adaptador por algoritmo;
+    \item \textbf{outras implementações e algoritmos de fluxo:} as implementações do método Húngaro e do algoritmo de Dinic mantidas pelo CP-Algorithms \cite{cpalgo_hungarian, cpalgo_dinic}, voltadas à programação competitiva, e o algoritmo Push-Relabel de Goldberg e Tarjan \cite{cpalgo_pushrelabel}, que resolve o fluxo máximo sem caminhos aumentantes, ampliariam a comparação da atribuição e da cardinalidade máxima em grafos bipartidos;
+    \item \textbf{implementações padronizadas:} os algoritmos foram avaliados nas implementações disponíveis, cada uma com as suas estruturas de dados. Reimplementar todos sobre as mesmas estruturas, com os mesmos princípios, separaria o efeito do algoritmo do efeito da implementação, ao custo de um maior risco de erros próprios;
     \item \textbf{metaheurísticas para o emparelhamento induzido:} as metaheurísticas de busca local para o emparelhamento induzido máximo \cite{furst} não foram incorporadas ao ambiente. Elas permitiriam medir o quanto a busca local melhora as heurísticas gulosas nos tamanhos em que o algoritmo exato não executa;
     \item \textbf{métricas independentes da linguagem:} o tempo absoluto das implementações compiladas não foi comparado ao das interpretadas. Contar operações elementares, como caminhos aumentantes percorridos e arestas examinadas, ou implementar um mesmo algoritmo nas duas linguagens permitiria separar o efeito da linguagem do efeito do algoritmo. A contagem foi descartada por exigir uma cópia modificada de cada código de terceiros; uma alternativa é a instrumentação externa, por ferramentas de rastreamento da própria linguagem;
     \item \textbf{instâncias reais:} as instâncias utilizadas são sintéticas, geradas por famílias parametrizadas. Aplicar o ambiente a instâncias provenientes das aplicações citadas na introdução verificaria se as conclusões se mantêm fora dos cenários controlados;
-    \item \textbf{problemas fora do escopo:} as variações excluídas na delimitação do estudo (Seção~\ref{sec:delimitacao}), em especial as NP-difíceis, como o emparelhamento tridimensional e a atribuição quadrática.
+    \item \textbf{problemas fora do escopo:} as variações excluídas na delimitação do estudo (Seção~\ref{sec:delimitacao}): o b-emparelhamento, o emparelhamento em matroides, o problema dos colegas de quarto estáveis e a correspondência entre dois grafos; as variações NP-difíceis, como o emparelhamento tridimensional e a atribuição quadrática; e problemas de isomorfismo em árvores, que podem ser resolvidos com emparelhamentos bipartidos entre as subárvores dos vértices.
 \end{alineas}
 
 
